@@ -38,8 +38,17 @@ h1{margin:0;font-size:20px;text-wrap:balance;text-align:center}
 #nome{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #quadro{flex:1;min-height:0;width:100%;border:0}
 .gira-pequena{position:absolute;left:calc(50% - 29px);top:45%}
+#insta{position:fixed;inset:0;z-index:19;background:var(--fundo);display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:18px;padding:24px;overflow-y:auto;text-align:center}
+#insta img{width:min(70%,280px)}
+#insta p{margin:0;max-width:320px;font-size:19px;line-height:1.45;text-wrap:balance}
+#insta a,#insta button{display:block;width:100%;max-width:320px;border:0;border-radius:18px;padding:17px 14px;font:800 18px system-ui;color:#fff;text-decoration:none;cursor:pointer}
+#insta a{background:linear-gradient(135deg,#f58529,#dd2a7b 50%,#8134af)}
+#insta button{background:linear-gradient(135deg,var(--anil),var(--rosa))}
 </style>
 <div id="abertura" role="status" aria-label="Carregando"><img src="logo.webp" alt="Mundo Game Experience"><div class="roda"></div><span>Carregando…</span></div>
+<div id="insta" hidden><img src="logo.webp" alt="Mundo Game Experience"><p>Para ter acesso aos jogos gratuitamente, clique aqui e siga nosso perfil oficial no Instagram</p>
+<a id="seguir" href="https://www.instagram.com/museudogame_?fqnt=MXd5cGlhcTB4d3IxZg==" target="_blank" rel="noopener">📸 Clique aqui e siga</a>
+<button id="entrar" hidden>▶ Já segui, entrar nos jogos</button></div>
 <main id="menu"><div class="conteudo">
 <header><img src="logo.webp" alt="Mundo Game Experience"><h1>Escolha seu jogo</h1></header>
 <div id="grade"></div>
@@ -71,6 +80,11 @@ function rota(){
   const f=document.createElement('iframe');f.id='quadro';f.title=j[1];f.allow='autoplay';
   f.onload=()=>{$('espera').hidden=true;f.focus()};f.src=`jogos/${j[0]}.html?v=${Date.now()}`;$('palco').append(f);
 }
+/* convite para seguir o perfil: aparece na primeira visita */
+let liberado;try{liberado=localStorage.getItem('mgeInsta')}catch(e){}
+$('insta').hidden=!!liberado;
+$('seguir').onclick=()=>setTimeout(()=>{$('entrar').hidden=false},800);
+$('entrar').onclick=()=>{$('insta').hidden=true;try{localStorage.setItem('mgeInsta','1')}catch(e){}};
 $('voltar').onclick=()=>{location.hash=''};
 addEventListener('hashchange',rota);rota();
 setTimeout(()=>{const a=$('abertura');a.style.opacity=0;setTimeout(()=>a.hidden=true,400)},2500);
