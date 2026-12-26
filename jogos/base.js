@@ -36,7 +36,7 @@ function iniciar(){audio();tela.hidden=true;$('fogos')?.remove();medir();J.vidas
 function fim(ganhou){if(!J.on)return;J.on=false;
  if(ganhou){[523,659,784,1047].forEach((f,i)=>nota(f,.3,'square',.1,i*.13));palmas();fogos();
   mostrar(`<img src="../logo.webp" alt="Mundo Game Experience"><h1>Fase ${J.fase} completa!</h1><div class="linha"><button id="prox">Próximo nível</button><button id="rep">Repetir</button></div>`);$('prox').onclick=()=>{J.fase++;iniciar()};$('rep').onclick=iniciar}
- else{mostrar(`<h1>Quase! 💪</h1><p>Tente outra vez.</p><button id="rep">Repetir</button>`);$('rep').onclick=iniciar}}
+ else{mostrar(`<h1>Quase! 💪</h1><p>${J.motivo||'Tente outra vez.'}</p><button id="rep">Repetir</button>`);$('rep').onclick=iniciar}}
 $('som').onclick=()=>{mudo=!mudo;$('som').textContent=mudo?'🔇':'🔊'};
 const pos=e=>{const r=c.getBoundingClientRect(),k=J.W/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]};
 c.onpointerdown=e=>{audio();if(J.on&&cfg.toque)cfg.toque(J,...pos(e))};
