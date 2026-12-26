@@ -50,7 +50,7 @@ Jogo({titulo:'Sinuca 🎱',recado:'Mire com ◀ ▶, escolha a força na barra d
 montar(J){const txt=[['◀',-1],['TACADA!',0],['▶',1]];for(const[s,d]of txt){const b=J.botao(s,()=>{if(!d)tacar(J)});if(!d)b.style.cssText='flex:2;font-size:22px;white-space:nowrap';else{b.addEventListener('pointerdown',()=>{if(J.on&&!movendo){ang+=d*.006;segura=d;seguraT=0}});for(const e of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(e,()=>segura=0);b.oncontextmenu=e=>e.preventDefault()}}
  addEventListener('pointerup',()=>arr=0);addEventListener('pointercancel',()=>arr=0);
  J.info=()=>{document.getElementById('info').textContent=`Fase ${J.fase}  ${'❤️'.repeat(Math.max(0,J.vidas))}`}},
-iniciar(J){const m=mesa(J.fase);bolas=m.b;pinos=m.p;pr=Math.max(16,21-J.fase*.2);tacadas=Math.max(m.q+4,Math.round(m.q*(3-J.fase*.04))+2);ang=J.fase===1?Math.atan2(bolas[1].y-390,bolas[1].x-135):-Math.PI/2;forca=.55;movendo=false;acabou=null;msg=null;t=0;segura=0;arr=0;J.motivo=''},
+iniciar(J){const m=mesa(J.fase);bolas=m.b;pinos=m.p;pr=Math.max(14,16.2-J.fase*.12);tacadas=Math.max(m.q+4,Math.round(m.q*(3-J.fase*.04))+2);ang=J.fase===1?Math.atan2(bolas[1].y-390,bolas[1].x-135):-Math.PI/2;forca=.55;movendo=false;acabou=null;msg=null;t=0;segura=0;arr=0;J.motivo=''},
 toque(J,px,py){const b=barra(J);if(px>b.x-10){arr=1;forcaEm(J,py)}else if(!movendo){arr=2;apontar(J,px,py)}},
 arrasta(J,px,py){if(arr==1)forcaEm(J,py);else if(arr==2&&!movendo)apontar(J,px,py)},
 tecla(J,k){if(k=='ArrowLeft')ang-=.02;if(k=='ArrowRight')ang+=.02;if(k=='ArrowUp')forca=Math.min(1,forca+.05);if(k=='ArrowDown')forca=Math.max(.05,forca-.05);if(k==' ')tacar(J)},
@@ -61,7 +61,7 @@ atualizar(J,dt){t+=dt;if(msg&&(msg.v-=dt)<=0)msg=null;
 desenhar(J){const x=J.x,H=J.H,v=vista(J);x.fillStyle='#140a2e';x.fillRect(0,0,400,H);x.save();x.translate(v.ox,v.oy);x.scale(v.s,v.s);
  const g=x.createLinearGradient(0,0,W0,H0);g.addColorStop(0,'#1e6bff');g.addColorStop(1,'#e31ab5');ret(x,-27,-27,W0+54,H0+54,30,g);ret(x,-22,-22,W0+44,H0+44,26,'#6b3a1c');ret(x,-9,-9,W0+18,H0+18,12,'#0c6b45');
  const f=x.createRadialGradient(135,250,40,135,250,300);f.addColorStop(0,'#1fa96a');f.addColorStop(1,'#11804f');ret(x,0,0,W0,H0,4,f);
- for(const[a,c]of CACAPAS){oval(x,a,c,pr+2,pr+2,'#c9a227');oval(x,a,c,pr,pr,'#0a0812')}
+ for(const[a,c]of CACAPAS){oval(x,a,c,pr,pr,'#c9a227');oval(x,a,c,pr-2,pr-2,'#0a0812')}
  for(const p of pinos){oval(x,p.x+2,p.y+3,p.r,p.r,'#0005');oval(x,p.x,p.y,p.r,p.r,'#e31ab5');oval(x,p.x,p.y,p.r*.55,p.r*.55,'#fff')}
  const c=bolas[0];
  if(!movendo&&!acabou){const m=mira(c.x,c.y,ang);pontos(x,c.x,c.y,m.x,m.y,'#fff',3.6);x.strokeStyle='#ffffffcc';x.lineWidth=1.6;x.beginPath();x.arc(m.x,m.y,R,0,7);x.stroke();
