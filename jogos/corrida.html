@@ -8,8 +8,8 @@ let f,d,fimD,v0,vM,vel,lane,lx,pulo,inv,tonto,itens,acabou,msg,t,passo_,aviso;
 function semente(n){return()=>{n=(n*16807)%2147483647;return n/2147483647}}
 /* a velocidade sobe muito do começo ao fim de cada fase */
 const vAlvo=s=>v0+(vM-v0)*Math.pow(Math.min(1,s/fimD),.85);
-function monta(n){f=n;const r=semente(n*5881+11);v0=Math.min(720,500+n*16);vM=Math.min(1400,v0+520+n*15);fimD=Math.min(42000,18000+n*1500);itens=[];
- let s=800,livre=1+(r()*2|0);
+function monta(n){f=n;const r=semente(n*5881+11);v0=Math.min(980,800+n*15);vM=Math.min(1600,v0+480+n*15);fimD=Math.min(55000,27000+n*1800);itens=[];
+ let s=1500,livre=1+(r()*2|0);
  while(s<fimD-500){const v=vAlvo(s),reage=Math.max(.42,.68-n*.015);
   const novo=Math.max(0,Math.min(3,livre+(r()*3|0)-1));
   const q=1+(r()<Math.min(.8,.4+n*.05))+(n>3&&r()<Math.min(.45,n*.04));
@@ -21,7 +21,7 @@ function lado(J,n){if(!J.on||acabou)return;const a=Math.max(0,Math.min(3,lane+n)
 function pula(J){if(!J.on||acabou||pulo>0)return;pulo=PULO;J.nota(587,.08,'square',.08);J.nota(880,.1,'square',.07,.05)}
 function passo(J,dt){t+=dt;if(msg&&(msg.v-=dt)<=0)msg=null;inv-=dt;tonto-=dt;pulo=Math.max(0,pulo-dt);
  lx+=Math.sign(px(lane)-lx)*Math.min(Math.abs(px(lane)-lx),950*dt);
- if(t<1.3)return;
+ if(t<.7)return;
  const alvo=acabou?0:tonto>0?vAlvo(d)*.65:vAlvo(d);vel+=(alvo-vel)*Math.min(1,dt*(acabou?2.2:1.8));d+=vel*dt;passo_+=dt*(7+vel/70);
  if(acabou){acabou+=dt;return}
  if(inv<=0)for(const o of itens){const e=o.s-d;if(Math.abs(e)>(o.tipo==='atleta'?44:30)||Math.abs(px(o.l)-lx)>42)continue;
@@ -61,7 +61,7 @@ function faixa(y,texto){for(let i=0;i<20;i++)for(let j=0;j<2;j++)ret(40+i*16,y+j
 Jogo({titulo:'Corrida a Pé 🏃',recado:'Use ◀ ▶ para desviar dos atletas e cones. Aperte PULAR nas barreiras e poças. A velocidade vai aumentando até a chegada!',ritmo:150,musica:[440,0,523,587,659,0,587,523,494,0,587,659,784,0,659,587,523,659,880,784,659,587,523,0],meta:()=>1,
 montar(J){for(const[txt,fn]of[['◀',()=>lado(J,-1)],['⤴ PULAR',()=>pula(J)],['▶',()=>lado(J,1)]]){const b=J.botao(txt,fn);if(txt.length>1)b.style.cssText='flex:1.3;font-size:20px;white-space:nowrap;padding:0';b.oncontextmenu=e=>e.preventDefault()}
  J.info=()=>{document.getElementById('info').textContent=`Fase ${J.fase}  ${'❤️'.repeat(Math.max(0,J.vidas))}`}},
-iniciar(J){monta(J.fase);d=0;vel=v0*.8;lane=1;lx=px(1);pulo=0;inv=0;tonto=0;acabou=0;msg=null;t=0;passo_=0;aviso=0;J.motivo=''},
+iniciar(J){monta(J.fase);d=0;vel=v0;lane=1;lx=px(1);pulo=0;inv=0;tonto=0;acabou=0;msg=null;t=0;passo_=0;aviso=0;J.motivo=''},
 tecla(J,k){if(k==='ArrowLeft')lado(J,-1);if(k==='ArrowRight')lado(J,1);if(k==='ArrowUp'||k===' ')pula(J)},
 atualizar(J,dt){passo(J,dt);if(acabou>1.7){acabou=-1e9;J.ponto()}},
 desenhar(J){x=J.x;const H=J.H,z=.6,EU=H*.83/z,esq=200-200/z,dir=200+200/z,topo=0,fundo=H/z;
@@ -85,6 +85,6 @@ desenhar(J){x=J.x;const H=J.H,z=.6,EU=H*.83/z,esq=200-200/z,dir=200+200/z,topo=0
  const rap=Math.max(0,(vel-550)/650);x.fillStyle='#fff';for(let i=0;i<Math.round(rap*14);i++){x.globalAlpha=.4;x.fillRect((i*173)%2?8+(i*29)%48:344+(i*37)%48,(t*vel*1.5+i*131)%(H+80)-80,3,30+rap*55)}x.globalAlpha=1;
  ret(20,10,360,42,21,'#10102ae6');x.fillStyle='#fff';x.textBaseline='middle';x.font='900 14px system-ui';x.textAlign='left';x.fillText('Fase '+f,38,24);x.textAlign='right';x.fillText(Math.round(vel/22)+' km/h',362,24);
  ret(38,37,324,6,3,'#ffffff30');ret(38,37,Math.max(6,324*d/fimD),6,3,'#2fd066');oval(38+324*d/fimD,40,7,7,'#ff2fae');
- const s=msg&&msg.s||(t<1.3?'Preparar...':t<2.2?'JÁ! 🏁':'');if(s){ret(90,62,220,36,18,'#e31ab5f0');x.fillStyle='#fff';x.font='900 16px system-ui';x.textAlign='center';x.fillText(s,200,81)}}});
+ const s=msg&&msg.s||(t<.7?'Preparar...':t<1.6?'JÁ! 🏁':'');if(s){ret(90,62,220,36,18,'#e31ab5f0');x.fillStyle='#fff';x.font='900 16px system-ui';x.textAlign='center';x.fillText(s,200,81)}}});
 </script>
 </body></html>
