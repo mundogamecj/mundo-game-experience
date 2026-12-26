@@ -1,0 +1,64 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estacione o Carro</title></head><body>
+<script src="base.js?v=2"></script>
+<script>
+const CL=60,CW=33,aperta={},CORES=['#1e6bff','#2fae45','#f2b300','#7b3fe4','#e5243f','#dfe5f2','#14b8c4'];
+let car,vaga,carros,cones,muros,hist,trava,parado,fim,msg,t;
+/* fases: vaga, partida e obstáculos num pátio de 400 x 600 */
+const P=(x,y,a=0,c=0)=>({x,y,a,c});
+function fase(n){const i=(n-1)%6,m=Math.min(6,Math.floor((n-1)/6)*2),V=(x,y,w,h)=>({x,y,w:w-m,h:h-m});
+ const fileira=(xs,y)=>xs.map((x,k)=>P(x,y,k%2?Math.PI:0,k));
+ return[
+ {vaga:V(260,95,56,88),ini:P(200,500),carros:fileira([192,328],95)},
+ {vaga:V(100,95,52,84),ini:P(300,510),carros:fileira([40,160,220,280,340],95)},
+ {vaga:V(300,95,52,84),ini:P(90,510),carros:fileira([60,120,180,240,360],95),cones:[[150,300],[185,300],[220,300]]},
+ {vaga:V(52,250,86,54),ini:P(280,500),carros:[P(52,186,Math.PI/2,1),P(52,314,-Math.PI/2,2),P(52,378,Math.PI/2,3),P(52,122,-Math.PI/2,4)]},
+ {vaga:V(362,290,50,112),ini:P(295,500),carros:[P(362,200,0,1),P(362,380,0,3),P(362,120,0,5),P(362,460,0,2)]},
+ {vaga:V(80,85,52,84),ini:P(330,515),carros:fileira([20,140,200,260],85),muros:[[0,370,220,14],[180,215,220,14]]}
+ ][i]}
+const canto=(x,y,a,w,h)=>{const s=Math.sin(a),c=Math.cos(a);return[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([u,v])=>[x+u*c-v*s,y+u*s+v*c])};
+function cruza(A,B){for(const Q of[A,B])for(let i=0;i<4;i++){const nx=Q[(i+1)%4][1]-Q[i][1],ny=Q[i][0]-Q[(i+1)%4][0],pr=R=>R.map(p=>p[0]*nx+p[1]*ny),a=pr(A),b=pr(B);if(Math.max(...a)<Math.min(...b)||Math.max(...b)<Math.min(...a))return false}return true}
+function bate(x,y,a){const q=canto(x,y,a,CW,CL);if(q.some(([u,v])=>u<3||u>397||v<3||v>597))return true;
+ return carros.some(o=>cruza(q,canto(o.x,o.y,o.a,CW,CL)))||cones.some(([u,v])=>cruza(q,canto(u,v,0,15,15)))||muros.some(([u,v,w,h])=>cruza(q,canto(u+w/2,v+h/2,0,w,h)))}
+const dentro=()=>canto(car.x,car.y,car.a,CW,CL).every(([u,v])=>Math.abs(u-vaga.x)<=vaga.w/2+2&&Math.abs(v-vaga.y)<=vaga.h/2+2);
+function move(o,v,vol,dt){o.a+=v/38*Math.tan(vol)*dt;o.x+=Math.sin(o.a)*v*dt;o.y-=Math.cos(o.a)*v*dt}
+/* desenho */
+function ret(x,a,b,w,h,r,c){x.fillStyle=c;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()}
+function carro(x,o,cor,vol,eu){x.save();x.translate(o.x,o.y);x.rotate(o.a);const W=CW,L=CL;
+ ret(x,-W/2+3,-L/2+5,W,L,11,'#0004');
+ for(const[sx,sy]of[[-1,-1],[1,-1],[-1,1],[1,1]]){x.save();x.translate(sx*(W/2-1),sy*19);if(sy<0)x.rotate(vol||0);ret(x,-4,-7,8,14,3,'#11131c');x.restore()}
+ ret(x,-W/2,-L/2,W,L,12,cor);ret(x,-W/2+3,-L/2+3,6,L-6,4,'#ffffff40');
+ ret(x,-W/2+4,-L/2+15,W-8,13,5,'#bfe8ff');ret(x,-W/2+4,L/2-17,W-8,9,4,'#8fc6ea');ret(x,-W/2+5,-4,W-10,L/2-14,5,'#00000022');
+ for(const s of[-1,1]){ret(x,s*(W/2-5)-4,-L/2+1,8,5,2,'#fff6a8');ret(x,s*(W/2-5)-4,L/2-5,8,4,2,'#ff3040');ret(x,s*(W/2+1)-3,-L/2+17,6,5,2,cor)}
+ if(eu){ret(x,-3,-L/2+1,6,13,2,'#fff');ret(x,-3,-2,6,L/2-16,2,'#fff')}x.restore()}
+Jogo({titulo:'Estacione o Carro 🅿️',recado:'Leve o carro rosa até a vaga e pare dentro dela. Segure ◀ ▶ para virar, ▲ para andar e RÉ para voltar. Não bata!',ritmo:240,musica:[392,0,494,587,523,0,494,440,392,0,440,523,494,440,392,0],meta:()=>1,
+montar(J){for(const[txt,k]of[['◀','esq'],['▶','dir'],['RÉ ▼','re'],['ANDAR ▲','anda']]){const b=J.botao(txt,()=>{});b.style.cssText='font-size:'+(txt.length>1?17:24)+'px;padding:0;white-space:nowrap'+(k=='re'?';margin-left:14px':'');
+  b.addEventListener('pointerdown',()=>aperta[k]=true);for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>aperta[k]=false);b.oncontextmenu=e=>e.preventDefault()}
+ addEventListener('keyup',e=>{const k={ArrowLeft:'esq',ArrowRight:'dir',ArrowUp:'anda',ArrowDown:'re'}[e.key];if(k)aperta[k]=false});
+ J.info=()=>{document.getElementById('info').textContent=`Fase ${J.fase}  ${'❤️'.repeat(Math.max(0,J.vidas))}`}},
+tecla(J,key){const k={ArrowLeft:'esq',ArrowRight:'dir',ArrowUp:'anda',ArrowDown:'re'}[key];if(k)aperta[k]=true},
+iniciar(J){const f=fase(J.fase);vaga=f.vaga;carros=f.carros;cones=f.cones||[];muros=f.muros||[];car={...f.ini,v:0,vol:0};hist=[];trava=0;parado=0;fim=0;msg=null;t=0;J.motivo='';for(const k in aperta)aperta[k]=false},
+atualizar(J,dt){t+=dt;if(msg&&(msg.v-=dt)<=0)msg=null;
+ if(fim){fim+=dt;if(fim>1.6){fim=0;J.ponto()}return}
+ if(trava>0){trava-=dt;return}
+ const alvo=(aperta.dir?1:0)-(aperta.esq?1:0);car.vol+=(alvo*.6-car.vol)*Math.min(1,dt*10);
+ const va=aperta.anda?105:aperta.re?-85:0;car.v+=(va-car.v)*Math.min(1,dt*(va?5:12));
+ const n={...car};move(n,car.v,car.vol,dt);
+ if(bate(n.x,n.y,n.a)){J.motivo='Você bateu o carro muitas vezes.';const p=hist[0]||car;car.x=p.x;car.y=p.y;car.a=p.a;car.v=0;hist=[];trava=.8;msg={s:'💥 Bateu! Cuidado!',v:1.2};for(const k in aperta)aperta[k]=false;J.erro();return}
+ car.x=n.x;car.y=n.y;car.a=n.a;if(Math.abs(car.v)>8){hist.push({x:car.x,y:car.y,a:car.a});if(hist.length>24)hist.shift()}
+ if(dentro()&&Math.abs(car.v)<12&&!aperta.anda&&!aperta.re){parado+=dt;if(parado>.8){fim=.001;msg={s:'🎉 Estacionou!',v:9};[523,659,784,1047].forEach((f,i)=>J.nota(f,.2,'square',.1,i*.12))}}else parado=0},
+desenhar(J){const x=J.x,H=J.H,s=Math.min(1,H/600);x.fillStyle='#140a2e';x.fillRect(0,0,400,H);x.save();x.translate(200-200*s,(H-600*s)/2);x.scale(s,s);
+ ret(x,0,0,400,600,18,'#3b4058');x.strokeStyle='#ffd23f';x.lineWidth=5;x.beginPath();x.roundRect(4,4,392,592,15);x.stroke();
+ x.strokeStyle='#ffffff30';x.lineWidth=2;for(const c of carros)x.strokeRect(c.x-(Math.abs(Math.sin(c.a))>.5?42:27),c.y-(Math.abs(Math.sin(c.a))>.5?27:42),Math.abs(Math.sin(c.a))>.5?84:54,Math.abs(Math.sin(c.a))>.5?54:84);
+ const ok=dentro(),pulso=.5+Math.sin(t*5)*.5;ret(x,vaga.x-vaga.w/2,vaga.y-vaga.h/2,vaga.w,vaga.h,8,ok?'#2fd06688':`rgba(255,63,180,${.18+pulso*.18})`);
+ x.strokeStyle=ok?'#6dff9e':'#ff5cc4';x.lineWidth=4;x.setLineDash([11,7]);x.strokeRect(vaga.x-vaga.w/2,vaga.y-vaga.h/2,vaga.w,vaga.h);x.setLineDash([]);
+ x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 28px system-ui';x.fillText('P',vaga.x,vaga.y);
+ for(const[u,v,w,h]of muros){ret(x,u,v,w,h,6,'#fff');for(let i=8;i<w-10;i+=28)ret(x,u+i,v,14,h,0,'#e5243f')}
+ for(const c of carros)carro(x,c,CORES[c.c%CORES.length],0);
+ for(const[u,v]of cones){ret(x,u-9,v-9,18,18,4,'#c4520f');x.fillStyle='#ff8a1f';x.beginPath();x.arc(u,v,7,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(u,v,4,0,7);x.stroke()}
+ carro(x,car,'#ff2fae',car.vol,true);
+ if(parado>0&&!fim){ret(x,car.x-30,car.y-52,60,9,4,'#0008');ret(x,car.x-30,car.y-52,60*Math.min(1,parado/.8),9,4,'#6dff9e')}
+ if(msg){ret(x,70,268,260,50,18,'#140a2eee');x.fillStyle='#fff';x.font='900 20px system-ui';x.textAlign='center';x.fillText(msg.s,200,294)}
+ else if(t<5){ret(x,70,560,260,30,15,'#140a2ecc');x.fillStyle='#fff';x.font='700 13px system-ui';x.fillText('Pare dentro da vaga rosa 🅿️',200,575)}
+ x.restore()}});
+</script>
+</body></html>
