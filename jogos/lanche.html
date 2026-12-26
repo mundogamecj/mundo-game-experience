@@ -27,12 +27,12 @@ function paoBaixo(x,cx,y){ret(x,cx-70,y-26,140,26,[6,6,16,16],grad(x,y-26,y,'#f4
 const topoPilha=J=>pilha.reduce((y,p)=>y-ALT[p]*K,J.H-50-26*K);
 function solta(J){const precisa=Object.keys(falta).filter(k=>falta[k]>0),r=Math.random();let tipo;
  const outros=Object.keys(NOMES).filter(k=>k!='topo'&&!falta[k]);
- if(!precisa.length)tipo=r<.55?'topo':LIXO[Math.random()*LIXO.length|0];
+ if(!precisa.length)tipo=r<.65||!itens.some(i=>i.tipo=='topo')?'topo':LIXO[Math.random()*LIXO.length|0];
  else if(r<.56)tipo=precisa[Math.random()*precisa.length|0];else if(r<.72&&outros.length)tipo=outros[Math.random()*outros.length|0];else tipo=LIXO[Math.random()*LIXO.length|0];
  itens.push({tipo,x:40+Math.random()*320,y:J.H*0+fimCartao()-10})}
 function pega(J,i){const k=i.tipo;
  if(k=='topo'&&!Object.values(falta).some(n=>n>0)){pilha.push(k);pronto=true;fim=0;itens=[];msg=['Lanche pronto! 😋',9];[523,659,784].forEach((f,n)=>J.nota(f,.2,'square',.1,n*.1))}
- else if(falta[k]>0){falta[k]--;pilha.push(k);J.nota(700,.1,'square',.09);J.nota(1000,.1,'square',.08,.06);if(!Object.values(falta).some(n=>n>0))msg=['Agora o pão de cima!',2]}
+ else if(falta[k]>0){falta[k]--;pilha.push(k);J.nota(700,.1,'square',.09);J.nota(1000,.1,'square',.08,.06);if(!Object.values(falta).some(n=>n>0)){msg=null;t=0;itens=[];[784,988,1175].forEach((f,n)=>J.nota(f,.15,'triangle',.1,n*.09))}}
  else{pisca=.35;msg=[NOMES[k]?'Esse não é deste lanche!':'Eca! Isso não!',1.3];J.erro()}}
 const todos=()=>[...lista,'topo'],fimCartao=()=>40+Math.ceil(todos().length/5)*54+14;
 function cartao(J){const x=J.x,l=todos(),linhas=Math.ceil(l.length/5),por=Math.ceil(l.length/linhas),h=40+linhas*54;
@@ -42,10 +42,10 @@ function cartao(J){const x=J.x,l=todos(),linhas=Math.ceil(l.length/5),por=Math.c
   usado[k]=(usado[k]||0)+1;const ok=k=='topo'?pronto:usado[k]<=lista.filter(v=>v==k).length-falta[k];
   ret(x,cx-w/2+3,cy,w-6,50,10,ok?'#d9f7e3':'#f1eefb');
   const lg=Math.min(48,w-18);peca(x,k,cx,cy+18+ALT[k]*lg/280,k=='topo'?lg*.72:lg);
-  x.fillStyle=ok?'#12803c':'#2a1b5c';x.font='800 11px system-ui';x.fillText(NOMES[k],cx,cy+41);
+  x.fillStyle=ok?'#12803c':'#2a1b5c';x.font='800 11px system-ui';x.fillText(k=='topo'?'Pão no fim':NOMES[k],cx,cy+41);if(k=='topo'&&!pronto&&!Object.values(falta).some(n=>n>0)){x.strokeStyle='#ff3fb4';x.lineWidth=4;x.beginPath();x.roundRect(cx-w/2+3,cy,w-6,50,10);x.stroke()}
   if(ok){oval(x,cx+w/2-13,cy+11,9,9,'#18a94c');x.strokeStyle='#fff';x.lineWidth=2.6;x.beginPath();x.moveTo(cx+w/2-17,cy+11);x.lineTo(cx+w/2-14,cy+14);x.lineTo(cx+w/2-8,cy+7);x.stroke()}})}
-Jogo({titulo:'Monta Lanche 🍔',recado:'Use as setas ◀ ▶ para mover o pão. Pegue só os itens do lanche pedido e desvie do resto!',ritmo:250,musica:[523,659,587,698,659,784,587,0],meta:()=>1,
-montar(J){for(const [txt,k] of [['◀','esq'],['▶','dir']]){const b=J.botao(txt,()=>{});b.addEventListener('pointerdown',()=>aperta[k]=true);for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>aperta[k]=false);b.oncontextmenu=e=>e.preventDefault()}J.info=()=>{document.getElementById('info').textContent=`Fase ${J.fase}  ${'❤️'.repeat(Math.max(0,J.vidas))}`}},
+Jogo({titulo:'Monta Lanche 🍔',recado:'Use as setas ◀ ▶ para mover o pão. Pegue os itens do lanche e desvie do resto. No fim, pegue o PÃO para tampar o lanche!',ritmo:250,musica:[523,659,587,698,659,784,587,0],meta:()=>1,
+montar(J){for(const [txt,k] of [['◀ Esquerda','esq'],['Direita ▶','dir']]){const b=J.botao(txt,()=>{});b.style.cssText='font-size:20px;padding:0 6px;white-space:nowrap';b.addEventListener('pointerdown',()=>aperta[k]=true);for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>aperta[k]=false);b.oncontextmenu=e=>e.preventDefault()}J.info=()=>{document.getElementById('info').textContent=`Fase ${J.fase}  ${'❤️'.repeat(Math.max(0,J.vidas))}`}},
 iniciar(J){const [n,l]=LANCHES[(J.fase-1)%LANCHES.length];nome=n;lista=l;aperta.esq=aperta.dir=false;falta={};l.forEach(k=>falta[k]=(falta[k]||0)+1);pilha=[];itens=[];px=al=200;t=0;espera=2;pronto=false;fim=0;pisca=0;msg=['Vai cair: prepare-se!',2]},
 arrasta(J,a){al=Math.max(50,Math.min(350,a))},toque(J,a){al=Math.max(50,Math.min(350,a))},
 tecla(J,k){if(k=='ArrowLeft')al=Math.max(50,al-50);if(k=='ArrowRight')al=Math.min(350,al+50)},
@@ -64,6 +64,7 @@ desenhar(J){const x=J.x,H=J.H;x.fillStyle=grad(x,0,H,'#2b1a66','#140a2e');x.fill
  for(const i of itens){if(NOMES[i.tipo])peca(x,i.tipo,i.x,i.y+ALT[i.tipo]*.2,i.tipo=='topo'?66:60);else{x.font='30px serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(i.tipo,i.x,i.y)}}
  cartao(J);
  if(msg&&msg[1]>0){ret(x,60,H*.36,280,40,20,'#140a2edd');x.fillStyle='#fff';x.font='800 17px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(msg[0],200,H*.36+21)}
+ if(!pronto&&J.on&&lista&&!Object.values(falta).some(n=>n>0)){const y=fimCartao()+14;ret(x,30,y,340,62,18,'#ff3fb4');x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 21px system-ui';x.fillText('Agora TAMPE com o PÃO! 🍔',200,y+22);x.font='700 14px system-ui';x.fillText('Pegue o pão de cima para encerrar',200,y+46)}
  if(pisca>0){x.fillStyle='#ff335544';x.fillRect(0,0,400,H)}}});
 </script>
 </body></html>

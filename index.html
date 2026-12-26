@@ -69,7 +69,7 @@ function rota(){
   if(!j){montar();return}
   $('nome').textContent=j[1];$('espera').hidden=false;
   const f=document.createElement('iframe');f.id='quadro';f.title=j[1];f.allow='autoplay';
-  f.onload=()=>{$('espera').hidden=true;f.focus()};f.src=`jogos/${j[0]}.html`;$('palco').append(f);
+  f.onload=()=>{$('espera').hidden=true;f.focus()};f.src=`jogos/${j[0]}.html?v=${Date.now()}`;$('palco').append(f);
 }
 $('voltar').onclick=()=>{location.hash=''};
 addEventListener('hashchange',rota);rota();
