@@ -55,7 +55,7 @@ const $=i=>document.getElementById(i),PADRAO='pinhao';
 let vezes={};try{vezes=JSON.parse(localStorage.getItem('mgeVezes'))||{}}catch(e){}
 const favorito=()=>JOGOS.reduce((a,j)=>(vezes[j[0]]||0)>(vezes[a]||0)?j[0]:a,PADRAO);
 function montar(){
-  const top=favorito(),lista=[...JOGOS].sort((a,b)=>(b[0]===top)-(a[0]===top));
+  const top='dreams',lista=[...JOGOS].sort((a,b)=>(b[0]===top)-(a[0]===top));
   $('grade').replaceChildren(...lista.map(([id,nome,tipo])=>{
     const b=document.createElement('button');b.className='jogo'+(id===top?' top':'');b.dataset.id=id;
     b.innerHTML=(id===top?'<span class="selo">🔥 Mais jogado</span>':'')+`<img src="capas/${id}.${'foguete cobrinha toca cores'.split(' ').includes(id)?'svg':'jpg'}" alt=""><b>${nome}</b><small>${tipo}</small>`;

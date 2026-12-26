@@ -11,15 +11,17 @@ const SALAS=[
  ['Casa do Terror','#3a2466','#140a2e','#4a3b5c',['🎃','💀','🕸️','⚰️','🪦'],'👻']];
 let obs,estrelas,dist,fimX,vel,y,dy,lado,inv,t,saiu,msg,pegas,sala,botao;
 function semente(n){return()=>{n=(n*16807)%2147483647;return n/2147483647}}
-function monta(f){const r=semente(f*9973+7);sala=(f-1)%5;vel=Math.min(330,165+f*9);obs=[];estrelas=[];
+/* a velocidade cresce enquanto corre, e cada fase já começa mais rápida */
+let v0;const velEm=d=>Math.min(500,v0+d*.032);
+function monta(f){const r=semente(f*9973+7);sala=(f-1)%5;v0=Math.min(330,180+f*10);vel=v0;obs=[];estrelas=[];
  const reage=Math.max(.2,.62-f*.028),n=Math.min(40,9+f*2);let x=520,s=0;
- for(let i=0;i<n;i++){const novo=i===0?0:(r()<.72?1-s:s),w=40+r()*Math.min(110,30+f*8),h=60+r()*Math.min(150,45+f*9);
-  obs.push({x,w,h,s:novo,e:SALAS[sala][4][r()*5|0]});s=novo;const vao=vel*(.3+reage)+r()*Math.max(20,130-f*6);
+ for(let i=0;i<n;i++){const v=velEm(x-PX);const novo=i===0?0:(r()<.72?1-s:s),w=40+r()*Math.min(110,30+f*8),h=60+r()*Math.min(150,45+f*9);
+  obs.push({x,w,h,s:novo,e:SALAS[sala][4][r()*5|0]});s=novo;const vao=v*(.32+reage)+r()*Math.max(20,130-f*6);
   /* estrela no lado oposto ao obstáculo */
   estrelas.push({x:x+w/2,y:s?ALT-28:28});
-  if(f>=3&&vao>110&&r()<Math.min(.6,.15+f*.035)&&i<n-1){const prox=r();if(prox<.8){obs.push({x:x+w+vao*.55,w:34,h:44,s:2,e:SALAS[sala][5],f:r()*7});x+=vel*.5;const ult=obs[obs.length-1];ult.depois=1;
+  if(f>=3&&vao>110&&r()<Math.min(.6,.15+f*.035)&&i<n-1){const prox=r();if(prox<.8){obs.push({x:x+w+vao*.55,w:34,h:44,s:2,e:SALAS[sala][5],f:r()*7});x+=v*.5;const ult=obs[obs.length-1];ult.depois=1;
       /* o próximo fica do mesmo lado: aqui é só não inverter */
-      x+=w+vao;const h2=60+r()*Math.min(120,40+f*7);obs.push({x,w:50,h:h2,s,e:SALAS[sala][4][r()*5|0]});estrelas.push({x:x+25,y:s?ALT-28:28});x+=50+vel*(.3+reage)+40;continue}}
+      x+=w+vao;const h2=60+r()*Math.min(120,40+f*7);obs.push({x,w:50,h:h2,s,e:SALAS[sala][4][r()*5|0]});estrelas.push({x:x+25,y:s?ALT-28:28});x+=50+velEm(x-PX+200)*(.32+reage)+40;continue}}
   x+=w+vao}
  fimX=x+260}
 function ret(x,a,b,w,h,r,c){x.fillStyle=c;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()}
@@ -69,7 +71,7 @@ montar(J){botao=J.botao('🙃 INVERTER',()=>inverter(J));J.info=()=>{document.ge
 iniciar(J){monta(J.fase);dist=0;pegas=0;y=ALT-PH/2;lado=0;inv=0;t=0;saiu=0;msg=null;J.motivo=''},
 toque(J){inverter(J)},tecla(J,k){if(k==' '||k=='ArrowUp'||k=='ArrowDown')inverter(J)},
 atualizar(J,dt){t+=dt;if(saiu){saiu+=dt;dist+=Math.max(0,fimX-dist)*Math.min(1,dt*3);if(saiu>1.8){saiu=0;J.ponto()}return}
- if(t<1.2)return;dist+=vel*dt;inv-=dt;
+ if(t<1.2)return;vel=velEm(dist);dist+=vel*dt;inv-=dt;
  const alvo=lado?PH/2:ALT-PH/2;y=lado?Math.max(alvo,y-TRANS*dt):Math.min(alvo,y+TRANS*dt);
  for(const e of estrelas)if(!e.ok&&Math.abs(e.x-dist-PX)<22&&Math.abs(e.y-y)<34){e.ok=1;pegas++;J.nota(1175,.08,'square',.07);J.info()}
  if(inv<=0)for(const o of obs){const ox=o.x-dist;if(ox>PX+PW/2||ox+o.w<PX-PW/2)continue;
@@ -91,7 +93,7 @@ desenhar(J){const x=J.x,H=J.H,z=Math.min(.86,(H-150)/ALT),top=Math.max(84,(H-ALT
  porta(x,fimX-dist);
  if(!saiu||saiu<.7){if(!(inv>0&&(t*12|0)%2))menino(x,y,lado===1,t*16)}
  x.restore();
- ret(x,20,12,360,44,14,'#2a1b5c');x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 15px system-ui';x.fillText('DREAMS HOUSE · '+S[0],200,27);
+ ret(x,20,12,360,44,14,'#2a1b5c');x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 15px system-ui';x.fillText(S[0]+'  ⚡ '+(vel/v0).toFixed(1)+'x',200,27);
  ret(x,40,42,320,7,4,'#ffffff30');ret(x,40,42,320*Math.min(1,dist/(fimX-PX)),7,4,'#2fd066');
  const s=msg&&msg.s||(t<1.2?'Prepare-se...':t<4?'👆 Toque para inverter':'');if(s){const py=top+ALT*z*.3;ret(x,70,py-19,260,38,19,'#e31ab5ee');x.fillStyle='#fff';x.font='800 16px system-ui';x.fillText(s,200,py)}}});
 </script>
