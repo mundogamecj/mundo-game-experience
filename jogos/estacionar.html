@@ -2,24 +2,67 @@
 <script src="base.js?v=2"></script>
 <script>
 const CL=60,CW=33,aperta={},CORES=['#1e6bff','#2fae45','#f2b300','#7b3fe4','#e5243f','#dfe5f2','#14b8c4'];
-let car,vaga,carros,cones,muros,hist,trava,parado,fim,msg,t;
+let tipo,tempo,acabou,car,vaga,carros,cones,muros,hist,trava,parado,fim,msg,t;
 /* fases: vaga, partida e obstáculos num pátio de 400 x 600 */
-const P=(x,y,a=0,c=0)=>({x,y,a,c});
-function fase(n){const i=(n-1)%6,m=Math.min(6,Math.floor((n-1)/6)*2),V=(x,y,w,h)=>({x,y,w:w-m,h:h-m});
- const fileira=(xs,y)=>xs.map((x,k)=>P(x,y,k%2?Math.PI:0,k));
- return[
- {vaga:V(260,95,56,88),ini:P(200,500),carros:fileira([192,328],95)},
- {vaga:V(100,95,52,84),ini:P(300,510),carros:fileira([40,160,220,280,340],95)},
- {vaga:V(300,95,52,84),ini:P(90,510),carros:fileira([60,120,180,240,360],95),cones:[[150,300],[185,300],[220,300]]},
- {vaga:V(52,250,86,54),ini:P(280,500),carros:[P(52,186,Math.PI/2,1),P(52,314,-Math.PI/2,2),P(52,378,Math.PI/2,3),P(52,122,-Math.PI/2,4)]},
- {vaga:V(362,290,50,112),ini:P(295,500),carros:[P(362,200,0,1),P(362,380,0,3),P(362,120,0,5),P(362,460,0,2)]},
- {vaga:V(80,85,52,84),ini:P(330,515),carros:fileira([20,140,200,260],85),muros:[[0,370,220,14],[180,215,220,14]]}
- ][i]}
+const P=(x,y,a=0,c=0)=>({x,y,a,c}),PI=Math.PI;
+/* vaga de frente, na fileira de cima */
+function F(vx,w,h,ini,o={}){const carros=[],y=o.y||h/2+40;let k=0;
+ for(const s of[-1,1])for(let x=vx+s*(w/2+CW/2+3);x>18&&x<382;x+=s*46)carros.push(P(x,y,k%2?PI:0,k++));
+ return{tipo:'Vaga de frente',vaga:{x:vx,y,w,h},ini:P(ini,520),carros,...o.mais,dir:o.dir}}
+/* baliza: lado 1 = direita, -1 = esquerda; len = tamanho da vaga */
+function B(lado,len,vy,o={}){const cx=lado>0?368:32,carros=[];let k=lado>0?1:3;
+ for(const s of[-1,1])for(let y=vy+s*(len/2+CL/2+1);y>32&&y<568;y+=s*(CL+6))carros.push(P(cx,y,0,k++));
+ if(o.rua)for(let y=90;y<=(o.ate||420);y+=o.passo||82)carros.push(P(cx-lado*o.rua,y,0,k++));
+ return{tipo:'Baliza',vaga:{x:cx,y:vy,w:o.w||48,h:len},ini:P(cx-lado*(o.ini||68),520),carros,cones:o.cones}}
+/* vaga de lado: lado -1 = esquerda, 1 = direita */
+function L(lado,vy,len,h,o={}){const cx=lado<0?len/2+10:390-len/2,carros=[];let k=lado<0?0:2;
+ for(const s of[-1,1])for(let y=vy+s*(h/2+CW/2+3),n=0;n<(o.n||4)&&y>24&&y<576;y+=s*46,n++)carros.push(P(cx,y,k%2?PI/2:-PI/2,k++));
+ if(o.frente)for(let y=vy-138;y<=vy+138;y+=46)carros.push(P(400-cx,y,PI/2,k++));
+ return{tipo:'Vaga de lado',vaga:{x:cx,y:vy,w:len,h},ini:P(o.ini||200,520),carros,cones:o.cones,dir:o.dir}}
+const parede=(lado,y,w)=>[lado<0?0:400-w,y,w,14];
+const G=(vx,w,h,ini,muros,o={})=>({...F(vx,w,h,ini,o),tipo:'Caminho com cancelas',muros});
+const FASES=[
+ ()=>F(260,60,92,200),
+ ()=>F(100,54,86,310),
+ ()=>B(1,124,270),
+ ()=>L(-1,240,90,58),
+ ()=>B(-1,116,260),
+ ()=>F(300,52,84,90,{mais:{cones:[[150,300],[185,300],[220,300]]}}),
+ ()=>B(1,108,240),
+ ()=>F(200,56,88,90,{dir:PI,y:110}),
+ ()=>B(1,106,250,{rua:190}),
+ ()=>G(80,54,84,310,[parede(-1,300,230)]),
+ ()=>B(-1,100,250,{rua:190}),
+ ()=>L(1,240,90,54,{dir:-PI/2,ini:150}),
+ ()=>B(1,98,230,{cones:[[270,370],[200,230]]}),
+ ()=>F(120,50,84,320,{dir:PI,y:110}),
+ ()=>B(-1,94,280,{rua:170}),
+ ()=>G(80,52,82,330,[parede(-1,390,220),parede(1,225,220)]),
+ ()=>B(1,92,240,{rua:165}),
+ ()=>L(-1,230,86,50,{dir:PI/2,frente:true,ini:220}),
+ ()=>B(-1,90,230,{rua:158}),
+ ()=>F(250,46,80,90,{dir:PI,y:110,mais:{cones:[[80,280],[115,280],[285,330],[320,330]]}}),
+ ()=>B(1,88,270,{rua:152}),
+ ()=>G(320,50,82,80,[parede(1,390,220),parede(-1,225,220)],{dir:PI,y:90}),
+ ()=>B(-1,86,250,{cones:[[130,370],[195,230],[130,140]],w:46}),
+ ()=>L(1,250,82,46,{dir:-PI/2,frente:true,ini:180}),
+ ()=>B(1,84,230,{rua:145,w:46}),
+ ()=>F(90,43,78,300,{dir:PI,y:110,mais:{cones:[[210,260],[210,300],[210,340]]}}),
+ ()=>B(-1,82,270,{rua:142,w:46}),
+ ()=>G(70,46,80,330,[parede(-1,390,215),parede(1,225,215)],{dir:PI,y:90}),
+ ()=>B(1,80,250,{rua:140,w:44,cones:[[268,440]]}),
+ ()=>B(-1,78,240,{rua:136,w:44,passo:74,ate:480})];
+/* depois da fase 30, as dez mais difíceis voltam espelhadas */
+const espelha=f=>({...f,vaga:{...f.vaga,x:400-f.vaga.x},ini:{...f.ini,x:400-f.ini.x},carros:f.carros.map(c=>({...c,x:400-c.x,a:-c.a})),cones:(f.cones||[]).map(([x,y])=>[400-x,y]),muros:(f.muros||[]).map(([x,y,w,h])=>[400-x-w,y,w,h]),dir:f.dir==null?f.dir:-f.dir});
+const fase=n=>n<=30?FASES[n-1]():(v=>Math.floor((n-31)/10)%2?v:espelha(v))(FASES[20+(n-31)%10]());
+const limite=n=>n<11?0:Math.max(55,Math.round(100-(n-11)*2.2));
 const canto=(x,y,a,w,h)=>{const s=Math.sin(a),c=Math.cos(a);return[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([u,v])=>[x+u*c-v*s,y+u*s+v*c])};
 function cruza(A,B){for(const Q of[A,B])for(let i=0;i<4;i++){const nx=Q[(i+1)%4][1]-Q[i][1],ny=Q[i][0]-Q[(i+1)%4][0],pr=R=>R.map(p=>p[0]*nx+p[1]*ny),a=pr(A),b=pr(B);if(Math.max(...a)<Math.min(...b)||Math.max(...b)<Math.min(...a))return false}return true}
 function bate(x,y,a){const q=canto(x,y,a,CW,CL);if(q.some(([u,v])=>u<3||u>397||v<3||v>597))return true;
  return carros.some(o=>cruza(q,canto(o.x,o.y,o.a,CW,CL)))||cones.some(([u,v])=>cruza(q,canto(u,v,0,15,15)))||muros.some(([u,v,w,h])=>cruza(q,canto(u+w/2,v+h/2,0,w,h)))}
-const dentro=()=>canto(car.x,car.y,car.a,CW,CL).every(([u,v])=>Math.abs(u-vaga.x)<=vaga.w/2+2&&Math.abs(v-vaga.y)<=vaga.h/2+2);
+const virado=()=>vaga.dir==null||Math.cos(car.a-vaga.dir)>.9;
+const naVaga=()=>canto(car.x,car.y,car.a,CW,CL).every(([u,v])=>Math.abs(u-vaga.x)<=vaga.w/2+2&&Math.abs(v-vaga.y)<=vaga.h/2+2);
+const dentro=()=>naVaga()&&virado();
 function move(o,v,vol,dt){o.a+=v/38*Math.tan(vol)*dt;o.x+=Math.sin(o.a)*v*dt;o.y-=Math.cos(o.a)*v*dt}
 /* desenho */
 function ret(x,a,b,w,h,r,c){x.fillStyle=c;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()}
@@ -36,9 +79,11 @@ montar(J){for(const[txt,k]of[['◀','esq'],['▶','dir'],['RÉ ▼','re'],['ANDA
  addEventListener('keyup',e=>{const k={ArrowLeft:'esq',ArrowRight:'dir',ArrowUp:'anda',ArrowDown:'re'}[e.key];if(k)aperta[k]=false});
  J.info=()=>{document.getElementById('info').textContent=`Fase ${J.fase}  ${'❤️'.repeat(Math.max(0,J.vidas))}`}},
 tecla(J,key){const k={ArrowLeft:'esq',ArrowRight:'dir',ArrowUp:'anda',ArrowDown:'re'}[key];if(k)aperta[k]=true},
-iniciar(J){const f=fase(J.fase);vaga=f.vaga;carros=f.carros;cones=f.cones||[];muros=f.muros||[];car={...f.ini,v:0,vol:0};hist=[];trava=0;parado=0;fim=0;msg=null;t=0;J.motivo='';for(const k in aperta)aperta[k]=false},
+iniciar(J){const f=fase(J.fase);tipo=f.tipo;vaga={...f.vaga,dir:f.dir};tempo=limite(J.fase);acabou=0;carros=f.carros;cones=f.cones||[];muros=f.muros||[];car={...f.ini,v:0,vol:0};hist=[];trava=0;parado=0;fim=0;msg=null;t=0;J.motivo='';for(const k in aperta)aperta[k]=false},
 atualizar(J,dt){t+=dt;if(msg&&(msg.v-=dt)<=0)msg=null;
  if(fim){fim+=dt;if(fim>1.6){fim=0;J.ponto()}return}
+ if(acabou){acabou+=dt;if(acabou>1.8){acabou=0;J.vidas=1;J.erro()}return}
+ if(tempo&&t>2){tempo-=dt;if(tempo<=0){tempo=0;acabou=.001;J.motivo='O tempo acabou antes de estacionar.';msg={s:'⏱ O tempo acabou!',v:9};return}}
  if(trava>0){trava-=dt;return}
  const alvo=(aperta.dir?1:0)-(aperta.esq?1:0);car.vol+=(alvo*.6-car.vol)*Math.min(1,dt*10);
  const va=aperta.anda?105:aperta.re?-85:0;car.v+=(va-car.v)*Math.min(1,dt*(va?5:12));
@@ -51,14 +96,17 @@ desenhar(J){const x=J.x,H=J.H,s=Math.min(1,H/600);x.fillStyle='#140a2e';x.fillRe
  x.strokeStyle='#ffffff30';x.lineWidth=2;for(const c of carros)x.strokeRect(c.x-(Math.abs(Math.sin(c.a))>.5?42:27),c.y-(Math.abs(Math.sin(c.a))>.5?27:42),Math.abs(Math.sin(c.a))>.5?84:54,Math.abs(Math.sin(c.a))>.5?54:84);
  const ok=dentro(),pulso=.5+Math.sin(t*5)*.5;ret(x,vaga.x-vaga.w/2,vaga.y-vaga.h/2,vaga.w,vaga.h,8,ok?'#2fd06688':`rgba(255,63,180,${.18+pulso*.18})`);
  x.strokeStyle=ok?'#6dff9e':'#ff5cc4';x.lineWidth=4;x.setLineDash([11,7]);x.strokeRect(vaga.x-vaga.w/2,vaga.y-vaga.h/2,vaga.w,vaga.h);x.setLineDash([]);
- x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 28px system-ui';x.fillText('P',vaga.x,vaga.y);
+ x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 28px system-ui';
+ if(vaga.dir==null)x.fillText('P',vaga.x,vaga.y);else{x.save();x.translate(vaga.x,vaga.y);x.rotate(vaga.dir);x.beginPath();x.moveTo(0,-22);x.lineTo(15,-3);x.lineTo(6,-3);x.lineTo(6,20);x.lineTo(-6,20);x.lineTo(-6,-3);x.lineTo(-15,-3);x.fill();x.restore()}
  for(const[u,v,w,h]of muros){ret(x,u,v,w,h,6,'#fff');for(let i=8;i<w-10;i+=28)ret(x,u+i,v,14,h,0,'#e5243f')}
  for(const c of carros)carro(x,c,CORES[c.c%CORES.length],0);
  for(const[u,v]of cones){ret(x,u-9,v-9,18,18,4,'#c4520f');x.fillStyle='#ff8a1f';x.beginPath();x.arc(u,v,7,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(u,v,4,0,7);x.stroke()}
  carro(x,car,'#ff2fae',car.vol,true);
  if(parado>0&&!fim){ret(x,car.x-30,car.y-52,60,9,4,'#0008');ret(x,car.x-30,car.y-52,60*Math.min(1,parado/.8),9,4,'#6dff9e')}
+ if(tempo){ret(x,160,12,80,28,14,tempo<15?'#e5243f':'#140a2ecc');x.fillStyle='#fff';x.font='900 15px system-ui';x.textAlign='center';x.fillText('⏱ '+Math.ceil(tempo),200,27)}
  if(msg){ret(x,70,268,260,50,18,'#140a2eee');x.fillStyle='#fff';x.font='900 20px system-ui';x.textAlign='center';x.fillText(msg.s,200,294)}
- else if(t<5){ret(x,70,560,260,30,15,'#140a2ecc');x.fillStyle='#fff';x.font='700 13px system-ui';x.fillText('Pare dentro da vaga rosa 🅿️',200,575)}
+ else if(t<3.5){ret(x,55,262,290,76,20,'#140a2eee');x.fillStyle='#ff5cc4';x.textAlign='center';x.font='900 20px system-ui';x.fillText('Fase '+J.fase+' · '+tipo,200,287);x.fillStyle='#fff';x.font='700 14px system-ui';x.fillText(vaga.dir==null?'Pare dentro da vaga 🅿️':'Pare com a frente virada para a seta ⬆️',200,315)}
+ if(!msg&&naVaga()&&!virado()){ret(x,70,548,260,32,16,'#e5243fee');x.fillStyle='#fff';x.textAlign='center';x.font='800 14px system-ui';x.fillText('Vire o carro como a seta!',200,565)}
  x.restore()}});
 </script>
 </body></html>
