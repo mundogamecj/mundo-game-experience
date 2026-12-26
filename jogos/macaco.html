@@ -5,8 +5,8 @@ const L='#3a1f14',TEMAS=[['#8fe0ff','#d6f7c9','#4fae6a','#2f8a52'],['#8d6bd0','#
 let f,n,colunas,v,fimD,meta_,itens,d,mx,col,inv,come,pegos,acabou,msg,t,voam,x;
 const faixa=i=>colunas===3?[100,200,300][i]:[68,156,244,332][i];
 function sem(a){return()=>(a=(a*16807)%2147483647)/2147483647}
-function monta(fase){f=fase;const r=sem(fase*7919+101);colunas=fase<4?3:4;v=Math.min(540,260+fase*20);
- const passo=Math.max(.5,.86-fase*.025),linhas=Math.min(60,22+fase*3);itens=[];let livre=1,s=600,total=0;
+function monta(fase){f=fase;const r=sem(fase*7919+101);colunas=fase<4?3:4;v=Math.min(880,520+fase*22);
+ const passo=Math.max(.42,.68-fase*.016),linhas=Math.min(80,34+fase*4);itens=[];let livre=1,s=600,total=0;
  for(let i=0;i<linhas;i++){const antes=livre;livre=Math.max(0,Math.min(colunas-1,livre+(r()*3|0)-1));
   const outras=[...Array(colunas).keys()].filter(c=>c!==livre&&c!==antes).sort(()=>r()-.5);
   const q=fase<2?(r()<.7?1:0):fase<6?1+(r()<fase*.1):Math.min(outras.length,2+(r()<(fase-6)*.1));
@@ -18,9 +18,9 @@ function monta(fase){f=fase;const r=sem(fase*7919+101);colunas=fase<4?3:4;v=Math
 function vai(J,q){if(!J.on||acabou)return;const a=col;col=Math.max(0,Math.min(colunas-1,col+q));if(col!==a)J.nota(392+col*90,.07,'square',.06)}
 function atualizar(J,dt){t+=dt;inv-=dt;come-=dt;if(msg&&(msg.t-=dt)<=0)msg=null;
  for(const p of voam)p.t-=dt;voam=voam.filter(p=>p.t>0);
- mx+=Math.max(-900*dt,Math.min(900*dt,faixa(col)-mx));
+ mx+=Math.max(-1300*dt,Math.min(1300*dt,faixa(col)-mx));
  if(acabou){acabou+=dt;if(acabou>2){acabou=-1e9;if(pegos>=meta_)J.ponto();else{J.motivo=`Chegou no alto com ${pegos} bananas, mas precisava de ${meta_}.`;J.vidas=1;J.erro()}}return}
- if(t<.8)return;d+=v*dt;
+ if(t<.8)return;d+=v*(1+.2*Math.min(1,d/fimD))*dt;
  if(d>=fimD){acabou=.001;come=9;msg={s:pegos>=meta_?'🎉 Chegou no cacho!':'Faltaram bananas!',t:9};if(pegos>=meta_)[523,659,784,1047].forEach((q,i)=>J.nota(q,.2,'square',.1,i*.11));return}
  for(const o of itens){if(o.ok)continue;const dy=d-o.s,dx=Math.abs(faixa(o.c)-mx);if(dy>80){o.ok=1;continue}
   if(o.tipo==='banana'){if(Math.abs(dy)<40&&dx<40){o.ok=1;pegos++;come=.35;voam.push({t:.6,x:mx});J.nota(988,.07,'square',.08);J.nota(1319,.12,'square',.08,.06)}}
@@ -53,17 +53,18 @@ function fundo(H,T){const q=x.createLinearGradient(0,0,0,H);q.addColorStop(0,T[0
  if(T===TEMAS[2]){for(let i=0;i<24;i++)oval((i*97)%400,(i*61)%H,1.4,1.4,'#fff9');oval(330,90,24,24,'#fff6cf')}
  x.globalAlpha=.3;x.fillStyle=T[2];for(const[a,w]of[[28,34],[140,22],[262,28],[372,36]])x.fillRect(a-w/2,0,w,H);
  for(let i=-1;i<H/260+1;i++){const y=i*260+(d*.25)%260;oval(45,y,75,40,T[2]);oval(360,y+130,85,45,T[2])}x.globalAlpha=1}
-function desenhar(J){x=J.x;const H=J.H,T=TEMAS[(f-1)%3],my=H-105;fundo(H,T);
+function desenhar(J){x=J.x;const T=TEMAS[(f-1)%3],z=.76,H=J.H/z,my=H-115;fundo(J.H,T);x.save();x.scale(z,z);x.translate(200/z-200,0);
  const topo=my-(fimD-d)-40; /* galho com o cacho no alto */
  for(let i=0;i<colunas;i++){const a=faixa(i);traco('#7a9a35',7,()=>{const ini=Math.max(-10,topo);x.moveTo(a,ini);x.lineTo(a,H+10)},'#3f5a1c');
   for(let y=(d%110)-110;y<H;y+=110)if(y>topo+20)folha(a,y+i*37%60,20,(i+Math.round((y-d)/110))%2?.5:2.6,T[3])}
- if(topo>-120){traco('#8a5a32',24,()=>{x.moveTo(-20,topo);x.quadraticCurveTo(200,topo-22,420,topo)});for(let i=0;i<9;i++)folha(i*50,topo-14,52,-1.57+(i%3-1)*.7,T[3]);
+ if(topo>-120){traco('#8a5a32',24,()=>{x.moveTo(-80,topo);x.quadraticCurveTo(200,topo-22,480,topo)});for(let i=-1;i<10;i++)folha(i*50,topo-14,52,-1.57+(i%3-1)*.7,T[3]);
   for(let i=0;i<9;i++)banana(172+(i%5)*14+(i>4?7:0),topo+22+(i>4?18:0),1.5)}
  for(const o of itens){if(o.ok)continue;const y=my-(o.s-d),a=faixa(o.c);if(y<-50||y>H+50)continue;
   if(o.tipo==='banana'){oval(a,y,19,19,'#fff7a855');banana(a,y+Math.sin(t*5+o.s)*3,1.15)}else if(o.tipo==='cobra')cobra(a,y);else colmeia(a,y)}
- for(const s of[-1,1])for(let y=(d*.8%190)-190,i=0;y<H+60;y+=190,i++){const a=s<0?-8:408;folha(a,y,58,s<0?.35:2.8,T[3]);folha(a,y+22,46,s<0?-.35:3.5,T[2])}
+ for(const s of[-1,1])for(let y=(d*.8%190)-190,i=0;y<H+60;y+=190,i++){const a=s<0?-68:468;folha(a,y,58,s<0?.35:2.8,T[3]);folha(a,y+22,46,s<0?-.35:3.5,T[2])}
  if(!(inv>0&&(t*14|0)%2))macaco(mx,acabou>0?my-Math.min(1,acabou)*40:my);
  for(const p of voam){x.globalAlpha=p.t/.6;x.font='900 22px system-ui';x.textAlign='center';x.fillStyle='#fff';x.strokeStyle=L;x.lineWidth=4;const y=my-55-(.6-p.t)*60;x.strokeText('+1',p.x+22,y);x.fillText('+1',p.x+22,y);x.globalAlpha=1}
+ x.restore();
  x.textBaseline='middle';x.fillStyle='#2a1b5ce0';x.beginPath();x.roundRect(20,10,360,44,22);x.fill();banana(46,30);x.textAlign='left';x.font='900 19px system-ui';x.fillStyle=pegos>=meta_?'#6dff9e':'#fff';x.fillText(pegos+' / '+meta_,70,32);
  x.fillStyle='#ffffff30';x.beginPath();x.roundRect(168,28,180,8,4);x.fill();x.fillStyle='#ffd21f';x.beginPath();x.roundRect(168,28,Math.max(8,180*Math.min(1,d/fimD)),8,4);x.fill();x.font='16px system-ui';x.fillText('🌴',353,32);
  const s=msg?msg.s:t<2.4?`Coma ${meta_} bananas e suba!`:'';if(s){x.fillStyle='#e31ab5f0';x.beginPath();x.roundRect(60,70,280,38,19);x.fill();x.fillStyle='#fff';x.textAlign='center';x.font='900 17px system-ui';x.fillText(s,200,90);x.textBaseline='alphabetic'}}
@@ -72,6 +73,6 @@ Jogo({titulo:'Macaco Comilão 🐵',recado:'Suba pelos cipós! Use ◀ ▶ para 
 musica:[392,523,659,523,784,659,523,0,440,587,698,587,880,698,587,0,392,494,587,494,784,587,494,0,523,659,784,1047,784,659,523,0],meta:()=>1,
 montar(J){for(const[s,q]of[['◀',-1],['▶',1]])J.botao(s,()=>vai(J,q)).oncontextmenu=e=>e.preventDefault();J.info=()=>{document.getElementById('info').textContent=`Fase ${J.fase}  ${'❤️'.repeat(Math.max(0,J.vidas))}`}},
 iniciar(J){monta(J.fase);d=0;col=1;mx=faixa(1);inv=0;come=0;pegos=0;acabou=0;msg=null;t=0;voam=[];J.motivo=''},
-toque(J,a){vai(J,a<mx?-1:1)},tecla(J,k){if(k==='ArrowLeft')vai(J,-1);if(k==='ArrowRight')vai(J,1)},atualizar,desenhar});
+toque(J,a){vai(J,a<200+(mx-200)*.76?-1:1)},tecla(J,k){if(k==='ArrowLeft')vai(J,-1);if(k==='ArrowRight')vai(J,1)},atualizar,desenhar});
 </script>
 </body></html>
