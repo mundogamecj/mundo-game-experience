@@ -30,13 +30,14 @@ function emoji(x,e,a,b,tam,vira){x.save();x.translate(a,b);if(vira)x.scale(1,-1)
 function inverter(J){if(!J.on||saiu)return;lado=1-lado;J.nota(lado?740:494,.09,'square',.09);J.nota(lado?988:370,.09,'triangle',.08,.05)}
 const meioY=o=>ALT/2+Math.sin(t*2.4+o.f)*14;
 /* mascotes da Dreams House (o jogador escolhe) */
+const VIRA={dino:1,vampiro:1,menina:1};
 const TURMA=[['dino','Dino'],['vampiro','Vampiro'],['menino','Menino'],['menina','Menina']];
 const FOTOS={};for(const[id]of TURMA){FOTOS[id]=new Image();FOTOS[id].src='dreams/'+id+'.webp?v=1'}
 let quem='dino';try{const q=localStorage.getItem('dreams-quem');if(FOTOS[q])quem=q}catch(e){}
 function heroi(x,cy,vira,corre){const im=FOTOS[quem];if(!im.naturalWidth)return;const h=86,w=h*im.naturalWidth/im.naturalHeight,p=Math.sin(corre);
- x.save();x.translate(PX,cy);if(vira)x.scale(1,-1);x.translate(0,PH/2+1-Math.abs(p)*5);x.rotate(p*.09+.05);x.shadowColor='#fff';x.shadowBlur=12;x.drawImage(im,-w/2,-h,w,h);x.restore()}
+ x.save();x.translate(PX,cy);if(vira)x.scale(1,-1);x.translate(0,PH/2+1-Math.abs(p)*5);x.rotate(p*.09+.05);if(VIRA[quem])x.scale(-1,1);x.shadowColor='#fff';x.shadowBlur=12;x.drawImage(im,-w/2,-h,w,h);x.restore()}
 function escolha(){const tela=document.getElementById('tela');if(tela.hidden||tela.querySelector('#turma'))return;const antes=tela.querySelector('#ir,.linha,#rep');if(!antes)return;
- const d=document.createElement('div');d.id='turma';d.innerHTML='<b>Escolha quem vai correr</b><div>'+TURMA.map(([id,n])=>`<button data-q="${id}" aria-pressed="${id===quem}"><img src="dreams/${id}.webp?v=1" alt="">${n}</button>`).join('')+'</div>';
+ const d=document.createElement('div');d.id='turma';d.innerHTML='<b>Escolha quem vai correr</b><div>'+TURMA.map(([id,n])=>`<button data-q="${id}" aria-pressed="${id===quem}"><img src="dreams/${id}.webp?v=1" alt="" style="${VIRA[id]?'transform:scaleX(-1)':''}">${n}</button>`).join('')+'</div>';
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{quem=b.dataset.q;try{localStorage.setItem('dreams-quem',quem)}catch(e){}d.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b))});antes.before(d)}
 document.head.insertAdjacentHTML('beforeend',`<style>#tela{gap:12px!important;padding:14px!important;justify-content:safe center!important;overflow-y:auto}#turma{width:100%;max-width:340px}#turma div{display:flex;gap:6px;margin-top:8px}
 #turma button{flex:1;min-width:0;padding:6px 2px;font-size:13px;border-radius:14px;background:#2a1b5c;border:3px solid transparent}#turma button[aria-pressed=true]{border-color:#ffd21f;background:#4b2a9a}#tela #turma img{width:100%;height:76px;object-fit:contain;display:block}</style>`);
