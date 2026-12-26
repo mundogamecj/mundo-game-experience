@@ -6,7 +6,8 @@ const ALT={carne:24,queijo:11,alface:14,tomate:14,bacon:13,ovo:17,cebola:11,picl
 const LANCHES=[['X-Burger',['carne','queijo']],['X-Salada',['carne','queijo','alface','tomate']],['X-Bacon',['carne','queijo','bacon','bacon']],['X-Egg',['carne','queijo','ovo','alface','tomate']],
  ['Duplo Cheddar',['carne','queijo','carne','queijo','cebola','picles']],['X-Tudo',['carne','queijo','bacon','ovo','alface','tomate','cebola','picles']]];
 const LIXO=['🥾','🧦','🪨','🔧','🐛','🧸'];
-let nome,falta,pilha,itens,px,al,t,espera,pronto,fim,pisca,msg;
+const K=.64,aperta={};
+let nome,lista,falta,pilha,itens,px,al,t,espera,pronto,fim,pisca,msg;
 /* ---------- desenho dos ingredientes (centro cx, base y, largura w) ---------- */
 function ret(x,a,b,w,h,r,c){x.fillStyle=c;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()}
 function oval(x,a,b,rx,ry,c){x.fillStyle=c;x.beginPath();x.ellipse(a,b,rx,ry,0,0,7);x.fill()}
@@ -23,40 +24,44 @@ function peca(x,tipo,cx,y,w){const h=ALT[tipo]*w/140,e=cx-w/2,k=w/140;
  else if(tipo=='topo'){x.fillStyle=grad(x,y-h,y,'#ffbd59','#c97a1e');x.beginPath();x.moveTo(e+2*k,y-9*k);x.bezierCurveTo(e+2*k,y-h*1.22,e+w-2*k,y-h*1.22,e+w-2*k,y-9*k);x.quadraticCurveTo(e+w-2*k,y,e+w-14*k,y);x.lineTo(e+14*k,y);x.quadraticCurveTo(e+2*k,y,e+2*k,y-9*k);x.fill();
   oval(x,cx-28*k,y-h*.72,24*k,8*k,'#ffffff35');for(const [a,b] of [[-38,.45],[-14,.66],[12,.78],[36,.55],[4,.42],[46,.28],[-52,.24],[22,.3]])oval(x,cx+a*k,y-h*b,4*k,2.4*k,'#fff2cf')}}
 function paoBaixo(x,cx,y){ret(x,cx-70,y-26,140,26,[6,6,16,16],grad(x,y-26,y,'#f4b04e','#b96d18'));ret(x,cx-68,y-26,136,8,4,'#ffe0a3')}
-const topoPilha=J=>pilha.reduce((y,p)=>y-ALT[p],J.H-70-26);
+const topoPilha=J=>pilha.reduce((y,p)=>y-ALT[p]*K,J.H-50-26*K);
 function solta(J){const precisa=Object.keys(falta).filter(k=>falta[k]>0),r=Math.random();let tipo;
  const outros=Object.keys(NOMES).filter(k=>k!='topo'&&!falta[k]);
  if(!precisa.length)tipo=r<.55?'topo':LIXO[Math.random()*LIXO.length|0];
  else if(r<.56)tipo=precisa[Math.random()*precisa.length|0];else if(r<.72&&outros.length)tipo=outros[Math.random()*outros.length|0];else tipo=LIXO[Math.random()*LIXO.length|0];
- itens.push({tipo,x:45+Math.random()*310,y:130})}
+ itens.push({tipo,x:40+Math.random()*320,y:J.H*0+fimCartao()-10})}
 function pega(J,i){const k=i.tipo;
  if(k=='topo'&&!Object.values(falta).some(n=>n>0)){pilha.push(k);pronto=true;fim=0;itens=[];msg=['Lanche pronto! 😋',9];[523,659,784].forEach((f,n)=>J.nota(f,.2,'square',.1,n*.1))}
  else if(falta[k]>0){falta[k]--;pilha.push(k);J.nota(700,.1,'square',.09);J.nota(1000,.1,'square',.08,.06);if(!Object.values(falta).some(n=>n>0))msg=['Agora o pão de cima!',2]}
  else{pisca=.35;msg=[NOMES[k]?'Esse não é deste lanche!':'Eca! Isso não!',1.3];J.erro()}}
-function cartao(J){const x=J.x,lista=LANCHES[(J.fase-1)%LANCHES.length][1],tipos=[...new Set(lista)];
- ret(x,8,8,384,106,18,'#ffffff');ret(x,8,8,384,34,[18,18,0,0],grad(x,8,42,'#ff3fb4','#c5189a'));
- x.fillStyle='#fff';x.font='900 20px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('Monte um '+nome,200,26);
- const w=384/tipos.length;tipos.forEach((k,i)=>{const cx=8+w*i+w/2,tem=lista.filter(v=>v==k).length-falta[k];
-  peca(x,k,cx,70+ALT[k]*.15,Math.min(52,w-8));const ok=falta[k]==0;x.fillStyle=ok?'#18994a':'#2a1b5c';x.font='800 '+(tipos.length>6?10:12)+'px system-ui';x.fillText(NOMES[k],cx,88);x.fillText(ok?'✓':tem+'/'+lista.filter(v=>v==k).length,cx,103)})}
-Jogo({titulo:'Monta Lanche 🍔',recado:'Arraste o dedo para mover o pão. Pegue só os itens do lanche pedido e desvie do resto!',ritmo:250,musica:[523,659,587,698,659,784,587,0],meta:()=>1,
-montar(J){J.info=()=>{document.getElementById('info').textContent=`Fase ${J.fase}  ${'❤️'.repeat(Math.max(0,J.vidas))}`}},
-iniciar(J){const [n,l]=LANCHES[(J.fase-1)%LANCHES.length];nome=n;falta={};l.forEach(k=>falta[k]=(falta[k]||0)+1);pilha=[];itens=[];px=al=200;t=0;espera=2;pronto=false;fim=0;pisca=0;msg=['Vai cair: prepare-se!',2]},
-arrasta(J,a){al=Math.max(72,Math.min(328,a))},toque(J,a){al=Math.max(72,Math.min(328,a))},
-tecla(J,k){if(k=='ArrowLeft')al=Math.max(72,al-70);if(k=='ArrowRight')al=Math.min(328,al+70)},
-atualizar(J,dt){px+=(al-px)*Math.min(1,dt*16);pisca-=dt;if(msg)msg[1]-=dt;
+const todos=()=>[...lista,'topo'],fimCartao=()=>40+Math.ceil(todos().length/5)*54+14;
+function cartao(J){const x=J.x,l=todos(),linhas=Math.ceil(l.length/5),por=Math.ceil(l.length/linhas),h=40+linhas*54;
+ ret(x,8,6,384,h,16,'#ffffff');ret(x,8,6,384,30,[16,16,0,0],grad(x,6,36,'#ff3fb4','#c5189a'));
+ x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='900 18px system-ui';x.fillText('Monte um '+nome,200,22);
+ const usado={};l.forEach((k,i)=>{const lin=i/por|0,nl=Math.min(por,l.length-lin*por),w=376/por,cx=200+(i%por-(nl-1)/2)*w,cy=40+lin*54;
+  usado[k]=(usado[k]||0)+1;const ok=k=='topo'?pronto:usado[k]<=lista.filter(v=>v==k).length-falta[k];
+  ret(x,cx-w/2+3,cy,w-6,50,10,ok?'#d9f7e3':'#f1eefb');
+  const lg=Math.min(48,w-18);peca(x,k,cx,cy+18+ALT[k]*lg/280,k=='topo'?lg*.72:lg);
+  x.fillStyle=ok?'#12803c':'#2a1b5c';x.font='800 11px system-ui';x.fillText(NOMES[k],cx,cy+41);
+  if(ok){oval(x,cx+w/2-13,cy+11,9,9,'#18a94c');x.strokeStyle='#fff';x.lineWidth=2.6;x.beginPath();x.moveTo(cx+w/2-17,cy+11);x.lineTo(cx+w/2-14,cy+14);x.lineTo(cx+w/2-8,cy+7);x.stroke()}})}
+Jogo({titulo:'Monta Lanche 🍔',recado:'Use as setas ◀ ▶ para mover o pão. Pegue só os itens do lanche pedido e desvie do resto!',ritmo:250,musica:[523,659,587,698,659,784,587,0],meta:()=>1,
+montar(J){for(const [txt,k] of [['◀','esq'],['▶','dir']]){const b=J.botao(txt,()=>{});b.addEventListener('pointerdown',()=>aperta[k]=true);for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>aperta[k]=false);b.oncontextmenu=e=>e.preventDefault()}J.info=()=>{document.getElementById('info').textContent=`Fase ${J.fase}  ${'❤️'.repeat(Math.max(0,J.vidas))}`}},
+iniciar(J){const [n,l]=LANCHES[(J.fase-1)%LANCHES.length];nome=n;lista=l;aperta.esq=aperta.dir=false;falta={};l.forEach(k=>falta[k]=(falta[k]||0)+1);pilha=[];itens=[];px=al=200;t=0;espera=2;pronto=false;fim=0;pisca=0;msg=['Vai cair: prepare-se!',2]},
+arrasta(J,a){al=Math.max(50,Math.min(350,a))},toque(J,a){al=Math.max(50,Math.min(350,a))},
+tecla(J,k){if(k=='ArrowLeft')al=Math.max(50,al-50);if(k=='ArrowRight')al=Math.min(350,al+50)},
+atualizar(J,dt){if(aperta.esq)al=Math.max(50,al-360*dt);if(aperta.dir)al=Math.min(350,al+360*dt);px+=(al-px)*Math.min(1,dt*16);pisca-=dt;if(msg)msg[1]-=dt;
  if(pronto){fim+=dt;if(fim>1.8){pronto=false;J.ponto()}return}
  if((espera-=dt)>0)return;
  t-=dt;if(t<=0){t=Math.max(.42,.82-J.fase*.045);solta(J)}
  const v=Math.min(520,230+J.fase*28),alvo=topoPilha(J);
- for(const i of itens){const antes=i.y;i.y+=v*dt;if(!i.fora&&antes<alvo+8&&i.y>=alvo-6&&Math.abs(i.x-px)<(falta[i.tipo]>0||(i.tipo=='topo'&&!Object.values(falta).some(n=>n>0))?68:50)){i.fora=true;pega(J,i);if(!J.on||pronto)break}}
+ for(const i of itens){const antes=i.y;i.y+=v*dt;if(!i.fora&&antes<alvo+8&&i.y>=alvo-6&&Math.abs(i.x-px)<(falta[i.tipo]>0||(i.tipo=='topo'&&!Object.values(falta).some(n=>n>0))?48:34)){i.fora=true;pega(J,i);if(!J.on||pronto)break}}
  itens=itens.filter(i=>!i.fora&&i.y<J.H+40)},
 desenhar(J){const x=J.x,H=J.H;x.fillStyle=grad(x,0,H,'#2b1a66','#140a2e');x.fillRect(0,0,400,H);
- for(let i=0;i<10;i++){const c=i%2?'#ffffff':'#ff3fb4';x.fillStyle=c;x.fillRect(i*40,114,40,20);oval(x,i*40+20,134,20,9,c)}
- ret(x,0,H-56,400,56,0,grad(x,H-56,H,'#1e6bff','#10307a'));ret(x,0,H-60,400,8,0,'#7fb4ff');
+ ret(x,0,H-40,400,40,0,grad(x,H-40,H,'#1e6bff','#10307a'));ret(x,0,H-44,400,7,0,'#7fb4ff');
  /* prato e lanche */
- oval(x,px,H-62,92,11,'#c9d3e6');oval(x,px,H-66,86,9,'#fff');
- paoBaixo(x,px,H-70);let y=H-96;pilha.forEach(k=>{peca(x,k,px,y,140);y-=ALT[k]});
- for(const i of itens){if(NOMES[i.tipo])peca(x,i.tipo,i.x,i.y+ALT[i.tipo]*.3,i.tipo=='topo'?100:92);else{x.font='44px serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(i.tipo,i.x,i.y)}}
+ oval(x,px,H-44,60,7,'#c9d3e6');oval(x,px,H-47,56,6,'#fff');
+ x.save();x.translate(px,H-50);x.scale(K,K);paoBaixo(x,0,0);x.restore();let y=H-50-26*K;pilha.forEach(k=>{peca(x,k,px,y,140*K);y-=ALT[k]*K});
+ for(const i of itens){if(NOMES[i.tipo])peca(x,i.tipo,i.x,i.y+ALT[i.tipo]*.2,i.tipo=='topo'?66:60);else{x.font='30px serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(i.tipo,i.x,i.y)}}
  cartao(J);
  if(msg&&msg[1]>0){ret(x,60,H*.36,280,40,20,'#140a2edd');x.fillStyle='#fff';x.font='800 17px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(msg[0],200,H*.36+21)}
  if(pisca>0){x.fillStyle='#ff335544';x.fillRect(0,0,400,H)}}});
