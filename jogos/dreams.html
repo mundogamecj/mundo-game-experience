@@ -12,9 +12,9 @@ const SALAS=[
 let obs,estrelas,dist,fimX,vel,y,dy,lado,inv,t,saiu,msg,pegas,sala,botao;
 function semente(n){return()=>{n=(n*16807)%2147483647;return n/2147483647}}
 /* a velocidade cresce enquanto corre, e cada fase já começa mais rápida */
-let v0,turbo=0;const velEm=d=>Math.min(580,v0+d*.065);
-function monta(f){const r=semente(f*9973+7);sala=(f-1)%5;v0=Math.min(330,180+f*10);vel=v0;obs=[];estrelas=[];
- const reage=Math.max(.2,.62-f*.028),n=Math.min(40,9+f*2);let x=520,s=0;
+let v0,turbo=0;const velEm=d=>{const m=Math.min(600,v0+270);return m-(m-v0)*Math.exp(-d/2600)};
+function monta(f){const r=semente(f*9973+7);sala=(f-1)%5;v0=Math.min(400,260+f*10);vel=v0;obs=[];estrelas=[];
+ const reage=Math.max(.2,.62-f*.028),n=Math.min(48,18+f*2);let x=520,s=0;
  for(let i=0;i<n;i++){const v=velEm(x-PX);const novo=i===0?0:(r()<.72?1-s:s),w=40+r()*Math.min(110,30+f*8),h=60+r()*Math.min(150,45+f*9);
   obs.push({x,w,h,s:novo,e:SALAS[sala][4][r()*5|0]});s=novo;const vao=v*(.32+reage)+r()*Math.max(20,130-f*6);
   /* estrela no lado oposto ao obstáculo */
