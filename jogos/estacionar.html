@@ -85,8 +85,8 @@ atualizar(J,dt){t+=dt;if(msg&&(msg.v-=dt)<=0)msg=null;
  if(acabou){acabou+=dt;if(acabou>1.8){acabou=0;J.vidas=1;J.erro()}return}
  if(tempo&&t>2){tempo-=dt;if(tempo<=0){tempo=0;acabou=.001;J.motivo='O tempo acabou antes de estacionar.';msg={s:'⏱ O tempo acabou!',v:9};return}}
  if(trava>0){trava-=dt;return}
- const alvo=(aperta.dir?1:0)-(aperta.esq?1:0);car.vol+=(alvo*.6-car.vol)*Math.min(1,dt*10);
- const va=aperta.anda?105:aperta.re?-85:0;car.v+=(va-car.v)*Math.min(1,dt*(va?5:12));
+ const alvo=(aperta.dir?1:0)-(aperta.esq?1:0);car.vol+=(alvo*.6-car.vol)*Math.min(1,dt*15);
+ const va=aperta.anda?175:aperta.re?-140:0;car.v+=(va-car.v)*Math.min(1,dt*(va?7:22));
  const n={...car};move(n,car.v,car.vol,dt);
  if(bate(n.x,n.y,n.a)){J.motivo='Você bateu o carro muitas vezes.';const p=hist[0]||car;car.x=p.x;car.y=p.y;car.a=p.a;car.v=0;hist=[];trava=.8;msg={s:'💥 Bateu! Cuidado!',v:1.2};for(const k in aperta)aperta[k]=false;J.erro();return}
  car.x=n.x;car.y=n.y;car.a=n.a;if(Math.abs(car.v)>8){hist.push({x:car.x,y:car.y,a:car.a});if(hist.length>24)hist.shift()}
