@@ -58,7 +58,7 @@ function montar(){
   const top='dreams',lista=[...JOGOS].sort((a,b)=>(b[0]===top)-(a[0]===top));
   $('grade').replaceChildren(...lista.map(([id,nome,tipo])=>{
     const b=document.createElement('button');b.className='jogo'+(id===top?' top':'');b.dataset.id=id;
-    b.innerHTML=(id===top?'<span class="selo">🔥 Mais jogado</span>':'')+`<img src="capas/${id}.${'foguete cobrinha toca cores'.split(' ').includes(id)?'svg':'jpg'}" alt=""${id===top?' style="object-position:top"':''}><b>${nome}</b><small>${tipo}</small>`;
+    b.innerHTML=(id===top?'<span class="selo">🔥 Mais jogado</span>':'')+`<img src="capas/${id}.${'foguete cobrinha toca cores'.split(' ').includes(id)?'svg':'jpg'}${id===top?'?v=2':''}" alt=""${id===top?' style="object-position:50% 15%"':''}><b>${nome}</b><small>${tipo}</small>`;
     b.onclick=()=>{vezes[id]=(vezes[id]||0)+1;try{localStorage.setItem('mgeVezes',JSON.stringify(vezes))}catch(e){};location.hash=id};
     return b}));
 }
