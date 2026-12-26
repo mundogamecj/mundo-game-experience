@@ -1,7 +1,16 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cobrinha Gulosa</title></head><body>
 <script src="base.js"></script>
 <script>
-let s,d,nd,m,t;const N=18;
+let s,d,nd,m,t;
+/* jardim ao fundo: só enfeite, não atrapalha a cobra */
+function jardim(x,H){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#a6e66a');g.addColorStop(1,'#62c24c');x.fillStyle=g;x.fillRect(0,0,400,H);
+ const q=400/8;x.fillStyle='#ffffff1c';for(let i=0;i<8;i++)for(let j=0;j*q<H;j++)if((i+j)%2)x.fillRect(i*q,j*q,q,q);
+ const bola=(a,b,rx,ry,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,rx,ry,0,0,7);x.fill()};
+ x.strokeStyle='#3f9a38';x.lineWidth=2;for(let i=0;i<14;i++){const a=[30,190,350,120,260,60,330,220,150,370,90,280,45,200][i],b=H*[.14,.04,.3,.26,.34,.47,.56,.52,.7,.66,.82,.95,.78,.8][i];x.beginPath();x.moveTo(a-5,b-7);x.lineTo(a,b);x.lineTo(a,b-10);x.moveTo(a,b);x.lineTo(a+5,b-7);x.stroke()}
+ bola(318,H*.8,66,38,'#e9d9a0');bola(318,H*.8,57,30,'#4fc3f7');bola(300,H*.8-8,18,5,'#ffffff88');bola(336,H*.8+8,13,7,'#2e9e4f');bola(336,H*.8+5,4,3,'#ff8fc7');
+ const flor=(a,b,c)=>{for(let k=0;k<5;k++)bola(a+Math.cos(k*1.257)*7,b+Math.sin(k*1.257)*7,5.5,5.5,c);bola(a,b,4.5,4.5,'#ffd23f')};
+ [[.08,.06,'#fff'],[.83,.1,'#ff6fae'],[.9,.15,'#fff'],[.13,.34,'#c58bff'],[.72,.43,'#fff'],[.07,.62,'#ff6fae'],[.12,.67,'#fff'],[.55,.9,'#c58bff'],[.2,.93,'#ff9a3c']].forEach(f=>flor(f[0]*400,f[1]*H,f[2]));
+ const n=performance.now()/1000;[[.3,.18,'#ffb300'],[.65,.62,'#ff5fa2']].forEach(([a,b,c],i)=>{const px=a*400+Math.sin(n*.7+i*3)*55,py=b*H+Math.sin(n*1.6+i)*22,as=3+Math.abs(Math.sin(n*9))*7;bola(px-as*.8,py,as,8,c);bola(px+as*.8,py,as,8,c);bola(px,py,2,9,'#4a2c12')})}const N=18;
 const lin=J=>Math.floor(J.H/(400/N));
 const comida=J=>{do m=[Math.random()*N|0,Math.random()*lin(J)|0];while(s.some(p=>p[0]==m[0]&&p[1]==m[1]))};
 const vira=(a,b)=>{if(a!=-d[0]||b!=-d[1])nd=[a,b]};
@@ -12,8 +21,9 @@ tecla(J,k){({ArrowLeft:()=>vira(-1,0),ArrowUp:()=>vira(0,-1),ArrowDown:()=>vira(
 atualizar(J,dt){t+=dt;if(t<Math.max(.07,.145-J.fase*.01))return;t=0;d=nd;const L=lin(J),h=[(s[0][0]+d[0]+N)%N,(s[0][1]+d[1]+L)%L];
  if(s.slice(0,-1).some(p=>p[0]==h[0]&&p[1]==h[1])){J.erro();s=[[4,3],[3,3],[2,3]];d=nd=[1,0];return}
  s.unshift(h);if(h[0]==m[0]&&h[1]==m[1]){comida(J);J.ponto()}else s.pop()},
-desenhar(J){const x=J.x,q=400/N;x.fillStyle='#1f5d3a';x.fillRect(0,0,400,J.H);J.emoji('🍎',m[0]*q+q/2,m[1]*q+q/2,q*1.2);
- s.forEach((p,i)=>{x.fillStyle=i%2?'#8ce04a':'#a8f25f';x.beginPath();x.arc(p[0]*q+q/2,p[1]*q+q/2,(i?q*.47:q*.55),0,7);x.fill()});
+desenhar(J){const x=J.x,q=400/N;jardim(x,J.H);J.emoji('🍎',m[0]*q+q/2,m[1]*q+q/2,q*1.2);
+ s.forEach((p,i)=>{x.fillStyle='#4a1d8f';x.beginPath();x.arc(p[0]*q+q/2,p[1]*q+q/2,(i?q*.47:q*.55)+2,0,7);x.fill()});
+ s.forEach((p,i)=>{x.fillStyle=i%2?'#a259ff':'#c58bff';x.beginPath();x.arc(p[0]*q+q/2,p[1]*q+q/2,(i?q*.47:q*.55),0,7);x.fill()});
  const h=s[0];for(const o of [-4,4]){const ex=h[0]*q+q/2+o,ey=h[1]*q+q/2-3;x.fillStyle='#fff';x.beginPath();x.arc(ex,ey,3.5,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.arc(ex+d[0]*1.5,ey+d[1]*1.5,1.8,0,7);x.fill()}}});
 </script>
 </body></html>
