@@ -4,7 +4,7 @@
 let nx,al,itens,t,tiros,carga,booms;
 function atira(J){if(carga>0)return;carga=.22;tiros.push({x:nx,y:J.H-90});J.nota(1200,.08,'square',.06);J.nota(600,.1,'square',.05,.04)}
 Jogo({titulo:'Foguete Estelar 🚀',recado:'Arraste o dedo ou use as setas. Pegue as estrelas, desvie das pedras e atire 🔥 nos ETs!',ritmo:170,musica:[330,392,494,659,494,392,440,523],meta:f=>8+f*2,
-montar(J){J.botao('◀',()=>al=Math.max(30,al-90));J.botao('🔥 Atirar',()=>atira(J));J.botao('▶',()=>al=Math.min(370,al+90))},
+montar(J){J.botao('◀',()=>al=Math.max(30,al-90));J.botao('🔥 Atirar',()=>atira(J)).style.cssText='font-size:19px;white-space:nowrap;padding:0 4px';J.botao('▶',()=>al=Math.min(370,al+90))},
 iniciar(J){nx=al=200;itens=[];t=0;tiros=[];carga=0;booms=[]},
 arrasta(J,px){al=Math.max(30,Math.min(370,px))},toque(J,px){this.arrasta(J,px)},
 tecla(J,k){if(k==' '||k=='ArrowUp')atira(J);if(k=='ArrowLeft')al=Math.max(30,al-90);if(k=='ArrowRight')al=Math.min(370,al+90)},
