@@ -50,7 +50,7 @@ const JOGOS=[
  ['pinhao','Caça ao Pinhão','Pegue e junte'],['gato','Gato preto atravessa a rua','Aventura'],['cowboy','Cowboy dos Tambores','Corrida'],['carrinho','Carrinho Veloz','Corrida'],
  ['pedal','Pedal na Estrada','Corrida'],['sapo','Sapo Comilão','Aventura'],['labirinto','Gato no Labirinto','Labirinto'],['pardal','Voo do Pardal','Voo'],
  ['blocos','Blocos Fofinhos','Encaixe'],['memoria','Memória Fofinha','Memória'],['trenzinho','Trenzinho da Serra','Raciocínio'],['setas','Solta as Setas','Raciocínio'],['ingles','Qual é em inglês?','Aprender'],
- ['foguete','Foguete Estelar','Corrida'],['cobrinha','Cobrinha Gulosa','Aventura'],['toca','Bichinhos na Toca','Rapidez'],['cores','Siga os Bichinhos','Memória'],['encanador','Encanador','Raciocínio'],['lanche','Monta Lanche','Rapidez'],['estilingue','Estilingue no Balão','Pontaria'],['estacionar','Estacione o Carro','Direção'],['karate','Karatê Quebra Tudo','Precisão'],['sinuca','Sinuca','Pontaria']];
+ ['foguete','Foguete Estelar','Corrida'],['cobrinha','Cobrinha Gulosa','Aventura'],['toca','Bichinhos na Toca','Rapidez'],['cores','Siga os Bichinhos','Memória'],['encanador','Encanador','Raciocínio'],['lanche','Monta Lanche','Rapidez'],['estilingue','Estilingue no Balão','Pontaria'],['estacionar','Estacione o Carro','Direção'],['karate','Karatê Quebra Tudo','Precisão'],['sinuca','Sinuca','Pontaria'],['dreams','Casa Invertida Dreams House','Aventura']];
 const $=i=>document.getElementById(i),PADRAO='pinhao';
 let vezes={};try{vezes=JSON.parse(localStorage.getItem('mgeVezes'))||{}}catch(e){}
 const favorito=()=>JOGOS.reduce((a,j)=>(vezes[j[0]]||0)>(vezes[a]||0)?j[0]:a,PADRAO);

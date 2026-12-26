@@ -1,0 +1,98 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Casa Invertida Dreams House</title></head><body>
+<script src="base.js?v=2"></script>
+<script>
+const ALT=340,PX=90,PW=26,PH=44,TRANS=1080;
+/* nome, parede, parede de baixo, piso, enfeites dos obstáculos, objeto do meio */
+const SALAS=[
+ ['Sala Invertida','#8fa3c4','#5d6f96','#8a5328',['🛋️','🪑','📚','🪴','🛏️'],'💡'],
+ ['Museu de Cera','#7a2338','#47101f','#c9a227',['🗿','🎩','👑','🎭','🕯️'],'🪩'],
+ ['MiniLand','#7fd0f5','#3f8fd0','#4fae5c',['🏠','🏰','⛪','🗼','🚂'],'🎈'],
+ ['Vale dos Dinossauros','#3f7a52','#1d4a33','#7a5a36',['🪨','🥚','🌵','🦖','🌴'],'🦅'],
+ ['Casa do Terror','#3a2466','#140a2e','#4a3b5c',['🎃','💀','🕸️','⚰️','🪦'],'👻']];
+let obs,estrelas,dist,fimX,vel,y,dy,lado,inv,t,saiu,msg,pegas,sala,botao;
+function semente(n){return()=>{n=(n*16807)%2147483647;return n/2147483647}}
+function monta(f){const r=semente(f*9973+7);sala=(f-1)%5;vel=Math.min(330,165+f*9);obs=[];estrelas=[];
+ const reage=Math.max(.2,.62-f*.028),n=Math.min(40,9+f*2);let x=520,s=0;
+ for(let i=0;i<n;i++){const novo=i===0?0:(r()<.72?1-s:s),w=40+r()*Math.min(110,30+f*8),h=60+r()*Math.min(150,45+f*9);
+  obs.push({x,w,h,s:novo,e:SALAS[sala][4][r()*5|0]});s=novo;const vao=vel*(.3+reage)+r()*Math.max(20,130-f*6);
+  /* estrela no lado oposto ao obstáculo */
+  estrelas.push({x:x+w/2,y:s?ALT-28:28});
+  if(f>=3&&vao>110&&r()<Math.min(.6,.15+f*.035)&&i<n-1){const prox=r();if(prox<.8){obs.push({x:x+w+vao*.55,w:34,h:44,s:2,e:SALAS[sala][5],f:r()*7});x+=vel*.5;const ult=obs[obs.length-1];ult.depois=1;
+      /* o próximo fica do mesmo lado: aqui é só não inverter */
+      x+=w+vao;const h2=60+r()*Math.min(120,40+f*7);obs.push({x,w:50,h:h2,s,e:SALAS[sala][4][r()*5|0]});estrelas.push({x:x+25,y:s?ALT-28:28});x+=50+vel*(.3+reage)+40;continue}}
+  x+=w+vao}
+ fimX=x+260}
+function ret(x,a,b,w,h,r,c){x.fillStyle=c;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()}
+function oval(x,a,b,rx,ry,c){x.fillStyle=c;x.beginPath();x.ellipse(a,b,rx,ry,0,0,7);x.fill()}
+function emoji(x,e,a,b,tam,vira){x.save();x.translate(a,b);if(vira)x.scale(1,-1);x.font=tam+'px serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(e,0,0);x.restore()}
+function inverter(J){if(!J.on||saiu)return;lado=1-lado;J.nota(lado?740:494,.09,'square',.09);J.nota(lado?988:370,.09,'triangle',.08,.05)}
+const meioY=o=>ALT/2+Math.sin(t*2.4+o.f)*14;
+function menino(x,cy,vira,corre){x.save();x.translate(PX,cy);if(vira)x.scale(1,-1);const p=Math.sin(corre)*9;
+ x.lineCap='round';x.strokeStyle='#2a1b5c';x.lineWidth=8;x.beginPath();x.moveTo(-4,9);x.lineTo(-6+p,20);x.moveTo(5,9);x.lineTo(7-p,20);x.stroke();
+ ret(x,-13,-7,26,20,9,'#7b2fc4');x.strokeStyle='#f8c49a';x.lineWidth=5;x.beginPath();x.moveTo(-10,-1);x.lineTo(-18,6-p/2);x.moveTo(11,-1);x.lineTo(19,3+p/2);x.stroke();
+ oval(x,0,-20,17,16,'#f8c49a');x.fillStyle='#e31ab5';x.beginPath();x.arc(0,-24,17,Math.PI,0);x.fill();ret(x,6,-27,19,5,3,'#e31ab5');
+ for(const d of[2,11]){oval(x,d,-19,3.4,4.4,'#2b1810');oval(x,d+1,-21,1.3,1.6,'#fff')}x.strokeStyle='#7a1420';x.lineWidth=2;x.beginPath();x.arc(8,-13,4,.3,2.8);x.stroke();x.restore()}
+function linha(x,pts,l,c){x.strokeStyle=c;x.lineWidth=l;x.lineCap='round';x.lineJoin='round';x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke()}
+function forma(x,c,pts){x.fillStyle=c;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.fill()}
+const rola=(i,passo,fator)=>i*passo-(dist*fator)%passo;
+/* parede de cada sala */
+function decor(x,larg){for(let i=-1;i<5;i++){const a=rola(i,170,.45),m=ALT/2;
+ if(sala===0){ret(x,a+36,m-60,80,104,6,'#ffffff');ret(x,a+42,m-54,68,92,4,'#8fd0ff');x.fillStyle='#fff';x.fillRect(a+74,m-54,4,92);x.fillRect(a+42,m-10,68,4);forma(x,'#ffffff',[[a+28,m-60],[a+124,m-60],[a+108,m-78],[a+44,m-78]]);linha(x,[[a+140,0],[a+140,0]],0,'#fff');emoji(x,'🪑',a+140,26,30,true)}
+ else if(sala===1){ret(x,a+34,m-58,84,100,6,'#e9bd3f');ret(x,a+42,m-50,68,84,3,'#2a1020');oval(x,a+76,m-20,16,19,'#8a5a6a');oval(x,a+76,m+22,26,20,'#8a5a6a');forma(x,'#a3182f',[[a+130,0],[a+170,0],[a+160,70],[a+166,140],[a+136,70]])}
+ else if(sala===2){oval(x,a+40,56,22,13,'#ffffffcc');oval(x,a+58,50,18,13,'#ffffffcc');const c=['#ff8a5c','#ffd23f','#ff7ac6','#8f7bff'];for(let k=0;k<4;k++){const bx=a+k*42,h=50+((i+k+8)%3)*22;ret(x,bx+4,ALT-h,34,h,3,c[(k+i+4)%4]+'aa');forma(x,'#c0392faa',[[bx,ALT-h],[bx+21,ALT-h-20],[bx+42,ALT-h]]);for(let j=ALT-h+9;j<ALT-12;j+=16){ret(x,bx+11,j,7,8,1,'#fff9');ret(x,bx+24,j,7,8,1,'#fff9')}}}
+ else if(sala===3){forma(x,'#1d4a3366',[[a,ALT],[a+70,ALT-150],[a+96,ALT-150],[a+170,ALT]]);forma(x,'#ff8a1f88',[[a+70,ALT-150],[a+82,ALT-182],[a+96,ALT-150]]);linha(x,[[a+140,0],[a+132,46],[a+146,88]],5,'#2a7a48');for(const[u,v]of[[132,46],[146,88]]){oval(x,a+u-9,v,11,5,'#4fae5c');oval(x,a+u+9,v+6,11,5,'#4fae5c')}emoji(x,'🦕',a+66,ALT-34,56)}
+ else{ret(x,a+44,m-55,56,100,[28,28,3,3],'#ffd76a44');linha(x,[[a+72,m-55],[a+72,m+45]],4,'#140a2e');linha(x,[[a+44,m-5],[a+100,m-5]],4,'#140a2e');for(let r=12;r<48;r+=12){x.strokeStyle='#ffffff30';x.lineWidth=1;x.beginPath();x.arc(a+170,0,r,1.57,3.14);x.stroke()}emoji(x,'🦇',a+130,60+Math.sin(t*3+i)*10,22)}}}
+/* cada sala tem o seu tipo de obstáculo */
+function bloco(x,o,a){const b=o.s?0:ALT-o.h,w=o.w,h=o.h,cx=a+w/2,v=o.s===1;x.save();if(v){x.translate(0,ALT);x.scale(1,-1)}
+ const y0=ALT-h;
+ if(sala===0){ret(x,a,y0,w,h,6,'#8a4f22');ret(x,a-3,y0,w+6,10,4,'#c98a45');for(let j=y0+18;j<ALT-22;j+=32){ret(x,a+6,j,w-12,24,4,'#a8652f');oval(x,cx,j+12,4,4,'#ffd76a')}}
+ else if(sala===1){ret(x,a,y0+8,w,h-8,3,'#e8e4f0');ret(x,a-4,y0,w+8,12,3,'#e9bd3f');ret(x,a-4,ALT-10,w+8,10,3,'#e9bd3f');for(let u=a+9;u<a+w-6;u+=13)ret(x,u,y0+20,4,Math.max(0,h-38),2,'#c9c2da')}
+ else if(sala===2){const c=['#ff8a5c','#ffd23f','#ff7ac6','#8f7bff'][(o.x|0)%4];ret(x,a,y0+14,w,h-14,3,c);forma(x,'#c0392f',[[a-4,y0+18],[cx,y0],[a+w+4,y0+18]]);for(let j=y0+26;j<ALT-14;j+=20)for(let u=a+7;u<a+w-10;u+=18)ret(x,u,j,9,11,2,'#fff6c2')}
+ else if(sala===3){forma(x,'#8d8577',[[a,ALT],[a,y0+22],[a+w*.2,y0+4],[a+w*.45,y0+12],[a+w*.7,y0],[a+w,y0+20],[a+w,ALT]]);forma(x,'#a9a092',[[a+w*.2,y0+4],[a+w*.45,y0+12],[a+w*.3,y0+h*.5],[a+4,y0+h*.4]]);linha(x,[[a+w*.7,y0+4],[a+w*.55,y0+h*.6]],3,'#6a6358')}
+ else{ret(x,a,y0,w,h,[w/2,w/2,3,3],'#9a93b5');ret(x,a+5,y0+6,w-10,h-6,[w/2,w/2,2,2],'#7b749a');x.fillStyle='#2a1b4c';x.textAlign='center';x.textBaseline='middle';x.font='900 13px system-ui';x.save();x.translate(cx,y0+22);if(v)x.scale(1,-1);x.fillText('RIP',0,0);x.restore()}
+ x.restore();emoji(x,o.e,cx,o.s?h-Math.min(34,h/2):ALT-Math.min(34,h/2),Math.min(40,w*.8),v);
+ ret(x,a-4,o.s?h-3:b-1,w+8,4,2,'#ff5cc4')}
+/* fora do corredor: a casa de cabeça para baixo (pedras em cima, céu embaixo) */
+function casa(x,H,top,base){
+ /* pedras do alicerce e trepadeiras */
+ ret(x,0,0,400,top,0,'#8a4a36');for(let i=0;i<26;i++){const px=(i*67)%440-20,py=(i*29)%Math.max(30,top-20);forma(x,['#a35a41','#7a3f2e','#b86e52'][i%3],[[px,py+26],[px+14,py+2],[px+40,py],[px+56,py+22],[px+38,py+42],[px+10,py+40]])}
+ ret(x,0,top-14,400,14,0,'#2f7a3a');for(let a=8;a<400;a+=34){const l=10+(a*7)%26;linha(x,[[a,top-6],[a+3,top+l*.5],[a-2,top+l]],2.5,'#3f9b4a');oval(x,a+4,top+l*.5,5,3,'#4fae5c');oval(x,a-4,top+l,5,3,'#4fae5c')}
+ /* parede clara com janelas invertidas */
+ const fim=Math.min(H,base+118);ret(x,0,base,400,fim-base,0,'#c4d0de');ret(x,0,base,400,9,0,'#fff');
+ for(let i=0;i<5;i++){const a=22+i*80;if(i===2)continue;ret(x,a,base+26,40,56,3,'#fff');ret(x,a+5,base+31,30,46,2,'#5f86ad');x.fillStyle='#fff';x.fillRect(a+19,base+31,2,46);x.fillRect(a+5,base+53,30,2);forma(x,'#fff',[[a-6,base+84],[a+46,base+84],[a+34,base+98],[a+6,base+98]])}
+ forma(x,'#e6ecf4',[[126,base+9],[274,base+9],[274,base+40],[200,base+100],[126,base+40]]);x.fillStyle='#5a1e8c';x.textAlign='center';x.textBaseline='middle';x.font='900 19px system-ui';x.fillText('DREAMS',200,base+30);x.fillText('HOUSE',200,base+50);
+ /* céu embaixo */
+ if(H>fim){const g=x.createLinearGradient(0,fim,0,H);g.addColorStop(0,'#cdeeff');g.addColorStop(1,'#3d9bf0');ret(x,0,fim,400,H-fim,0,g);ret(x,0,fim,400,8,0,'#8b97ad');for(const[px,py]of[[60,28],[300,44]]){const nx=(px+t*8)%480-40;for(const[d,e,r]of[[0,0,14],[18,-6,18],[38,0,13]])oval(x,nx+d,Math.min(H-14,fim+py)+e,r,r*.7,'#fff')}}}
+function porta(x,a){ret(x,a-10,0,90,ALT,0,'#ffffff');ret(x,a,14,70,ALT-28,[35,35,35,35],'#4b1a7a');ret(x,a+8,24,54,ALT-48,[27,27,27,27],'#ffe9a8');x.fillStyle='#4b1a7a';x.textAlign='center';x.textBaseline='middle';x.font='900 14px system-ui';x.fillText('SAÍDA',a+35,ALT/2)}
+Jogo({titulo:'<img src="dreams.jpg" alt="Casa invertida Dreams House" style="width:min(100%,340px);border-radius:16px;display:block;margin:0 auto 10px">Casa Invertida 🙃',recado:'Aqui tudo é de cabeça para baixo! Toque para INVERTER e correr no chão ou no teto. Desvie dos objetos, pegue as estrelas e ache a SAÍDA.',ritmo:220,musica:[523,0,622,698,784,0,932,784,698,622,523,0,466,523,622,0],meta:()=>1,
+montar(J){botao=J.botao('🙃 INVERTER',()=>inverter(J));J.info=()=>{document.getElementById('info').textContent=`Fase ${J.fase}  ${'❤️'.repeat(Math.max(0,J.vidas))}  ⭐${pegas||0}`}},
+iniciar(J){monta(J.fase);dist=0;pegas=0;y=ALT-PH/2;lado=0;inv=0;t=0;saiu=0;msg=null;J.motivo=''},
+toque(J){inverter(J)},tecla(J,k){if(k==' '||k=='ArrowUp'||k=='ArrowDown')inverter(J)},
+atualizar(J,dt){t+=dt;if(saiu){saiu+=dt;dist+=Math.max(0,fimX-dist)*Math.min(1,dt*3);if(saiu>1.8){saiu=0;J.ponto()}return}
+ if(t<1.2)return;dist+=vel*dt;inv-=dt;
+ const alvo=lado?PH/2:ALT-PH/2;y=lado?Math.max(alvo,y-TRANS*dt):Math.min(alvo,y+TRANS*dt);
+ for(const e of estrelas)if(!e.ok&&Math.abs(e.x-dist-PX)<22&&Math.abs(e.y-y)<34){e.ok=1;pegas++;J.nota(1175,.08,'square',.07);J.info()}
+ if(inv<=0)for(const o of obs){const ox=o.x-dist;if(ox>PX+PW/2||ox+o.w<PX-PW/2)continue;
+   const y0=o.s===0?ALT-o.h:o.s===1?0:meioY(o)-o.h/2;
+   if(y+PH/2-6>y0&&y-PH/2+6<y0+o.h){inv=1.4;msg={s:'Ops! 💥',v:.8};J.motivo='Você bateu nos objetos da casa.';J.erro();break}}
+ if(fimX-dist<PX+20){saiu=.001;msg={s:'🎉 Você achou a saída!',v:9};[523,659,784,1047].forEach((f,i)=>J.nota(f,.2,'square',.1,i*.11))}
+ if(msg&&(msg.v-=dt)<=0)msg=null},
+desenhar(J){const x=J.x,H=J.H,z=Math.min(.86,(H-150)/ALT),top=Math.max(84,(H-ALT*z)*.42),base=top+ALT*z,S=SALAS[sala];casa(x,H,top,base);
+ /* visão mais afastada: cabe mais corredor à frente */
+ const larg=400/z;x.save();x.translate(0,top);x.scale(z,z);
+ const g=x.createLinearGradient(0,0,0,ALT);g.addColorStop(0,S[1]);g.addColorStop(1,S[2]);ret(x,0,0,larg,ALT,0,g);
+ decor(x,larg);
+ for(const yy of[-18,ALT]){ret(x,0,yy,larg,18,0,S[3]);for(let a=-(dist%48);a<larg;a+=48)ret(x,a,yy,2,18,0,'#00000035')}
+ ret(x,0,-21,larg,4,0,'#fff');ret(x,0,ALT+17,larg,4,0,'#fff');
+ for(const e of estrelas){const a=e.x-dist;if(!e.ok&&a>-20&&a<larg+20)emoji(x,'⭐',a,e.y,20)}
+ for(const o of obs){const a=o.x-dist;if(a>larg||a+o.w<0)continue;
+  if(o.s===2){const m=meioY(o);oval(x,a+o.w/2,m,27,27,'#ff3fb455');emoji(x,o.e,a+o.w/2,m,36)}
+  else bloco(x,o,a)}
+ porta(x,fimX-dist);
+ if(!saiu||saiu<.7){if(!(inv>0&&(t*12|0)%2))menino(x,y,lado===1,t*16)}
+ x.restore();
+ ret(x,20,12,360,44,14,'#2a1b5c');x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 15px system-ui';x.fillText('DREAMS HOUSE · '+S[0],200,27);
+ ret(x,40,42,320,7,4,'#ffffff30');ret(x,40,42,320*Math.min(1,dist/(fimX-PX)),7,4,'#2fd066');
+ const s=msg&&msg.s||(t<1.2?'Prepare-se...':t<4?'👆 Toque para inverter':'');if(s){const py=top+ALT*z*.3;ret(x,70,py-19,260,38,19,'#e31ab5ee');x.fillStyle='#fff';x.font='800 16px system-ui';x.fillText(s,200,py)}}});
+</script>
+</body></html>
