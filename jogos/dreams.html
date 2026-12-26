@@ -12,7 +12,7 @@ const SALAS=[
 let obs,estrelas,dist,fimX,vel,y,dy,lado,inv,t,saiu,msg,pegas,sala,botao;
 function semente(n){return()=>{n=(n*16807)%2147483647;return n/2147483647}}
 /* a velocidade cresce enquanto corre, e cada fase já começa mais rápida */
-let v0;const velEm=d=>Math.min(500,v0+d*.032);
+let v0,turbo=0;const velEm=d=>Math.min(580,v0+d*.065);
 function monta(f){const r=semente(f*9973+7);sala=(f-1)%5;v0=Math.min(330,180+f*10);vel=v0;obs=[];estrelas=[];
  const reage=Math.max(.2,.62-f*.028),n=Math.min(40,9+f*2);let x=520,s=0;
  for(let i=0;i<n;i++){const v=velEm(x-PX);const novo=i===0?0:(r()<.72?1-s:s),w=40+r()*Math.min(110,30+f*8),h=60+r()*Math.min(150,45+f*9);
@@ -68,10 +68,10 @@ function casa(x,H,top,base){
 function porta(x,a){ret(x,a-10,0,90,ALT,0,'#ffffff');ret(x,a,14,70,ALT-28,[35,35,35,35],'#4b1a7a');ret(x,a+8,24,54,ALT-48,[27,27,27,27],'#ffe9a8');x.fillStyle='#4b1a7a';x.textAlign='center';x.textBaseline='middle';x.font='900 14px system-ui';x.fillText('SAÍDA',a+35,ALT/2)}
 Jogo({titulo:'<img src="dreams.jpg" alt="Casa invertida Dreams House" style="width:min(100%,340px);border-radius:16px;display:block;margin:0 auto 10px">Casa Invertida 🙃',recado:'Aqui tudo é de cabeça para baixo! Toque para INVERTER e correr no chão ou no teto. Desvie dos objetos, pegue as estrelas e ache a SAÍDA.',ritmo:220,musica:[523,0,622,698,784,0,932,784,698,622,523,0,466,523,622,0],meta:()=>1,
 montar(J){botao=J.botao('🙃 INVERTER',()=>inverter(J));J.info=()=>{document.getElementById('info').textContent=`Fase ${J.fase}  ${'❤️'.repeat(Math.max(0,J.vidas))}  ⭐${pegas||0}`}},
-iniciar(J){monta(J.fase);dist=0;pegas=0;y=ALT-PH/2;lado=0;inv=0;t=0;saiu=0;msg=null;J.motivo=''},
+iniciar(J){monta(J.fase);dist=0;pegas=0;y=ALT-PH/2;lado=0;inv=0;t=0;saiu=0;msg=null;turbo=0;J.motivo=''},
 toque(J){inverter(J)},tecla(J,k){if(k==' '||k=='ArrowUp'||k=='ArrowDown')inverter(J)},
 atualizar(J,dt){t+=dt;if(saiu){saiu+=dt;dist+=Math.max(0,fimX-dist)*Math.min(1,dt*3);if(saiu>1.8){saiu=0;J.ponto()}return}
- if(t<1.2)return;vel=velEm(dist);dist+=vel*dt;inv-=dt;
+ if(t<1.2)return;vel=velEm(dist);const antes=dist/(fimX-PX);dist+=vel*dt;for(const q of[.25,.5,.75])if(antes<q&&dist/(fimX-PX)>=q){turbo=1.3;J.nota(784,.1,'square',.1);J.nota(1046,.1,'square',.1,.09);J.nota(1318,.16,'square',.1,.18)}turbo-=dt;inv-=dt;
  const alvo=lado?PH/2:ALT-PH/2;y=lado?Math.max(alvo,y-TRANS*dt):Math.min(alvo,y+TRANS*dt);
  for(const e of estrelas)if(!e.ok&&Math.abs(e.x-dist-PX)<22&&Math.abs(e.y-y)<34){e.ok=1;pegas++;J.nota(1175,.08,'square',.07);J.info()}
  if(inv<=0)for(const o of obs){const ox=o.x-dist;if(ox>PX+PW/2||ox+o.w<PX-PW/2)continue;
@@ -95,6 +95,8 @@ desenhar(J){const x=J.x,H=J.H,z=Math.min(.86,(H-150)/ALT),top=Math.max(84,(H-ALT
  x.restore();
  ret(x,20,12,360,44,14,'#2a1b5c');x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 15px system-ui';x.fillText(S[0]+'  ⚡ '+(vel/v0).toFixed(1)+'x',200,27);
  ret(x,40,42,320,7,4,'#ffffff30');ret(x,40,42,320*Math.min(1,dist/(fimX-PX)),7,4,'#2fd066');
- const s=msg&&msg.s||(t<1.2?'Prepare-se...':t<4?'👆 Toque para inverter':'');if(s){const py=top+ALT*z*.3;ret(x,70,py-19,260,38,19,'#e31ab5ee');x.fillStyle='#fff';x.font='800 16px system-ui';x.fillText(s,200,py)}}});
+ /* riscos de velocidade e aviso */
+ const rap=Math.max(0,(vel-v0)/200);x.fillStyle='#ffffff';for(let i=0;i<Math.min(10,rap*9|0);i++){x.globalAlpha=.35;x.fillRect(400-((t*900+i*137)%480),top+20+(i*53)%(ALT*z-40),40+rap*30,2)}x.globalAlpha=1;
+ const s=msg&&msg.s||(turbo>0?'⚡ MAIS RÁPIDO! ⚡':'')||(t<1.2?'Prepare-se...':t<4?'👆 Toque para inverter':'');if(s){const py=top+ALT*z*.3;ret(x,70,py-19,260,38,19,'#e31ab5ee');x.fillStyle='#fff';x.font='800 16px system-ui';x.fillText(s,200,py)}}});
 </script>
 </body></html>
