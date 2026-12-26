@@ -1,0 +1,12 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bichinhos na Toca</title></head><body>
+<script src="base.js"></script>
+<script>
+let b,t;const pos=(J,i)=>[70+(i%3)*130,J.H*.22+Math.floor(i/3)*J.H*.29];
+Jogo({titulo:'Bichinhos na Toca 🐹',recado:'Toque nos hamsters que aparecem. Não toque no coelhinho!',ritmo:200,musica:[392,0,494,392,587,0,494,440],meta:f=>8+f*2,
+iniciar(){b=Array(9).fill(null);t=0},
+toque(J,px,py){b.forEach((q,i)=>{const [cx,cy]=pos(J,i);if(q&&!q.f&&Math.hypot(px-cx,py-cy)<55){q.f=1;q.t=.25;if(q.e=='🐹'){q.e='💫';J.ponto()}else J.erro()}})},
+atualizar(J,dt){t-=dt;if(t<=0){t=Math.max(.35,.8-J.fase*.06);const i=Math.random()*9|0;if(!b[i])b[i]={e:Math.random()<.22?'🐰':'🐹',t:Math.max(.7,1.6-J.fase*.12)}}
+ b.forEach((q,i)=>{if(q&&(q.t-=dt)<=0)b[i]=null})},
+desenhar(J){const x=J.x;x.fillStyle='#6cc24a';x.fillRect(0,0,400,J.H);b.forEach((q,i)=>{const [cx,cy]=pos(J,i);x.fillStyle='#4a2c12';x.beginPath();x.ellipse(cx,cy+28,52,20,0,0,7);x.fill();if(q)J.emoji(q.e,cx,cy,68)})}});
+</script>
+</body></html>

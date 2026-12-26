@@ -1,0 +1,20 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Siga os Bichinhos</title></head><body>
+<script src="base.js"></script>
+<script>
+let seq,i,fase,t,aceso,k;const B=[['🐸','#2bb673',330],['🦊','#ff7a2f',392],['🐼','#3b82f6',494],['🐷','#e8489b',587]];
+const ret=(J,n)=>[n%2*200+8,Math.floor(n/2)*J.H/2+8,184,J.H/2-16];
+function mostra(){fase='ver';k=0;t=.7}
+function aperta(J,n){if(fase!='jogar')return;aceso=n;t=.25;J.nota(B[n][2],.3,'sine',.2);
+ if(n!=seq[i]){J.erro();if(J.on){fase='pausa';t=.9}return}
+ if(++i==seq.length){J.ponto();if(J.on){seq.push(Math.random()*4|0);fase='pausa';t=.9}}}
+Jogo({titulo:'Siga os Bichinhos 🎵',recado:'Olhe a ordem em que os bichinhos acendem e toque na mesma ordem.',ritmo:600,musica:[0],meta:f=>3+f,
+iniciar(){seq=[Math.random()*4|0,Math.random()*4|0];aceso=-1;mostra()},
+toque(J,px,py){aperta(J,(py>J.H/2?2:0)+(px>200?1:0))},tecla(J,c){const n=+c-1;if(B[n])aperta(J,n)},
+atualizar(J,dt){t-=dt;if(t>0)return;
+ if(fase=='pausa'){aceso=-1;i=0;mostra()}
+ else if(fase=='ver'){if(aceso>=0){aceso=-1;t=.18}else if(k<seq.length){aceso=seq[k++];J.nota(B[aceso][2],.35,'sine',.2);t=Math.max(.25,.6-J.fase*.05)}else{fase='jogar';i=0}}
+ else aceso=-1},
+desenhar(J){const x=J.x;B.forEach((b,n)=>{const [a,c,w,h]=ret(J,n);x.globalAlpha=aceso==n?1:.45;x.fillStyle=b[1];x.beginPath();x.roundRect(a,c,w,h,24);x.fill();x.globalAlpha=1;J.emoji(b[0],a+w/2,c+h/2,aceso==n?110:80)});
+ if(J.on){x.fillStyle='#fff';x.font='800 22px system-ui';x.textAlign='center';x.fillText(fase=='jogar'?'Sua vez!':'Olhe…',200,J.H/2)}}});
+</script>
+</body></html>
