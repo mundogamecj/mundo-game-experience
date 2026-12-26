@@ -1,6 +1,66 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Encanador</title></head><body>
 <script src="base.js"></script>
 <script>
+/* ---------- arte ---------- */
+function grad(x,a,b,c,d,cores){const g=x.createLinearGradient(a,b,c,d);cores.forEach((k,i)=>g.addColorStop(i/(cores.length-1),k));return g}
+function caixa(x,a,b,w,h,r,cor){x.fillStyle=cor;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()}
+function bola(x,a,b,r,cor){x.fillStyle=cor;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+function parede(x,H){x.fillStyle=grad(x,0,0,0,H,['#2a2170','#1a1250','#120a33']);x.fillRect(0,0,400,H);
+ for(let j=0,y=0;y<H;j++,y+=40)for(let i=-1;i<8;i++){const a=i*57+(j%2)*28;caixa(x,a+1.5,y+1.5,54,37,6,'#ffffff08');caixa(x,a+6,y+5,30,4,2,'#ffffff0c')}
+ const l=x.createRadialGradient(200,H*.42,20,200,H*.42,300);l.addColorStop(0,'#6c8cff30');l.addColorStop(1,'#0000');x.fillStyle=l;x.fillRect(0,0,400,H)}
+/* junta de latão na ponta do cano, desenhada olhando para cima */
+function junta(x,m,q){const w=q*.56,h=q*.13,y=-m+1;caixa(x,-w/2,y,w,h,3,grad(x,-w/2,0,w/2,0,['#7a4f12','#ffe9a3','#e0a93a','#8a5a14']));
+ x.fillStyle='#ffffff66';x.fillRect(-w/2+2,y+1,w-4,1.5);for(const a of [-w*.33,w*.33])bola(x,a,y+h/2,q*.028,'#6b4310')}
+function cano(x,p,q,cheio,t){const m=q/2,a=abre(p),pt=a.map(d=>[DX[d]*m,DY[d]*m]),curva=p.t=='L';
+ const traco=(w,cor,dx=0,dy=0)=>{x.strokeStyle=cor;x.lineWidth=w;x.lineCap='butt';x.beginPath();x.moveTo(pt[0][0]+dx,pt[0][1]+dy);
+  if(curva)x.quadraticCurveTo(dx,dy,pt[1][0]+dx,pt[1][1]+dy);else x.lineTo(pt[1][0]+dx,pt[1][1]+dy);x.stroke()};
+ x.save();x.beginPath();x.rect(-m,-m,q,q);x.clip();
+ traco(q*.44,'#00000055',3,4);traco(q*.42,'#5e2a12');traco(q*.37,'#b85c2c');traco(q*.27,'#de8246');traco(q*.15,'#f4a76a',-q*.02,-q*.02);traco(q*.045,'#ffe0c4',-q*.07,-q*.07);
+ if(cheio){traco(q*.2,'#06356e');traco(q*.16,'#1590f5');traco(q*.07,'#5fd0ff');x.setLineDash([4,11]);x.lineDashOffset=-t*45;traco(q*.05,'#fff');x.setLineDash([])}
+ x.restore();
+ for(const d of a){x.save();x.rotate(d*Math.PI/2);junta(x,m,q);x.restore()}}
+function torneira(x,tx,topo,t){
+ const cromo=y0=>grad(x,0,y0-11,0,y0+11,['#8fa0bd','#ffffff','#c3cde0','#63728f']);
+ caixa(x,tx-66,topo-62,12,34,4,grad(x,tx-66,0,tx-54,0,['#63728f','#e8eefa','#8fa0bd']));
+ caixa(x,tx-56,topo-55,58,20,6,cromo(topo-45));
+ caixa(x,tx-10,topo-55,22,31,9,grad(x,tx-10,0,tx+12,0,['#8fa0bd','#ffffff','#c3cde0','#63728f']));
+ caixa(x,tx-12,topo-28,26,8,3,cromo(topo-24));
+ caixa(x,tx-30,topo-68,8,15,2,'#c3cde0');
+ x.save();x.translate(tx-26,topo-70);x.scale(1,.55);x.rotate(t*1.5);x.strokeStyle='#e3243f';x.lineWidth=7;x.beginPath();x.arc(0,0,17,0,7);x.stroke();
+ for(let i=0;i<4;i++){x.rotate(Math.PI/2);x.beginPath();x.moveTo(0,0);x.lineTo(16,0);x.stroke()}bola(x,0,0,6,'#ffd166');x.restore()}
+function jato(x,a,b,c,larg,t){caixa(x,a-larg/2,b,larg,c-b,larg/2,'#1590f5cc');caixa(x,a-larg/4,b,larg/2,c-b,larg/4,'#8fe0ff');
+ for(let i=0;i<4;i++)bola(x,a+Math.sin(i*2+t*11)*larg*.3,b+((t*110+i*11)%Math.max(8,c-b)),2,'#fff')}
+function reservatorio(x,bx,by,h,nivel,t){const w=118,e=bx-w/2,corpo=()=>{x.beginPath();x.moveTo(e+7,by+14);x.lineTo(e+w-7,by+14);x.lineTo(e+w,by+h-8);x.quadraticCurveTo(e+w,by+h,e+w-10,by+h);x.lineTo(e+10,by+h);x.quadraticCurveTo(e,by+h,e,by+h-8);x.closePath()};
+ x.fillStyle='#00000055';x.beginPath();x.ellipse(bx,by+h+1,w*.56,7,0,0,7);x.fill();
+ corpo();x.fillStyle=grad(x,e,0,e+w,0,['#0b4aa8','#2b8cf0','#6cc0ff','#1668cf','#093a86']);x.fill();
+ for(const f of [.45,.72]){caixa(x,e+2,by+h*f,w-4,3,1.5,'#ffffff33');caixa(x,e+2,by+h*f+3,w-4,3,1.5,'#00000033')}
+ caixa(x,e-2,by+7,w+4,13,6,grad(x,e,0,e+w,0,['#0d55bd','#8ed1ff','#0d4a9e']));
+ caixa(x,bx-28,by,56,10,5,grad(x,bx-28,0,bx+28,0,['#0d55bd','#7cc6ff','#0d4a9e']));
+ /* visor com o nível da água */
+ const vy=by+25,vh=h-32,vx=bx-20;caixa(x,vx-3,vy-3,46,vh+6,9,'#e8f3ff');caixa(x,vx,vy,40,vh,7,'#10234d');
+ if(nivel>0){x.save();x.beginPath();x.roundRect(vx,vy,40,vh,7);x.clip();const s=vy+vh*(1-nivel*.94);x.fillStyle=grad(x,0,s,0,vy+vh,['#5fd0ff','#0d6fd6']);x.beginPath();x.moveTo(vx,vy+vh);
+  for(let i=0;i<=40;i+=4)x.lineTo(vx+i,s+Math.sin(i*.22+t*6)*2.5);x.lineTo(vx+40,vy+vh);x.fill();for(let i=0;i<3;i++)bola(x,vx+8+i*12,vy+vh-((t*30+i*17)%Math.max(6,vh*nivel)),2,'#ffffffaa');x.restore()}
+ caixa(x,vx+4,vy+3,5,vh-6,3,'#ffffff44')}
+function desenhaCena(J){const x=J.x,H=J.H,{q,ox,oy}=medidas(J),t=performance.now()/1000,mx=c=>ox+c*q+q/2,base=oy+R*q,tx=mx(sx),bx=mx(ex);
+ parede(x,H);
+ caixa(x,ox-9,oy-9,C*q+18,R*q+18,18,grad(x,0,oy,400,base,['#1e6bff','#8a3fe0','#e31ab5']));caixa(x,ox-5,oy-5,C*q+10,R*q+10,14,'#150d3d');
+ const molhado=new Set(molhados.vis.map(v=>v[0]+','+v[1]));
+ g.forEach((l,j)=>l.forEach((p,i)=>{const a=ox+i*q,b=oy+j*q;caixa(x,a+2,b+2,q-4,q-4,11,grad(x,a,b,a,b+q,['#3a2c85','#241a5e']));caixa(x,a+5,b+4,q-10,2,1,'#ffffff22')}));
+ g.forEach((l,j)=>l.forEach((p,i)=>{x.save();x.translate(mx(i),oy+j*q+q/2);x.rotate(p.v);cano(x,p,q,molhado.has(i+','+j),t);x.restore()}));
+ /* entrada: água da torneira */
+ jato(x,tx,topoJato(oy),oy+2,q*.15,t);torneira(x,tx,oy,t);
+ /* vazamento na ponta aberta */
+ if(!molhados.fim){const u=molhados.vis[molhados.vis.length-1];let vx=tx,vy=oy;
+  if(u){vx=mx(u[0])+DX[u[3]]*q/2;vy=oy+u[1]*q+q/2+DY[u[3]]*q/2}
+  bola(x,vx,vy,q*.09+Math.sin(t*12)*1.5,'#5fd0ffcc');for(let i=0;i<14;i++){const k=(t*1.7+i/14)%1,a=i/14*6.283;bola(x,vx+Math.cos(a)*k*q*.34,vy+Math.sin(a)*k*q*.2+k*k*q*.4,3.6*(1-k)+.6,i%3?'#5fd0ff':'#fff')}}
+ /* caixa d'água */
+ const nivel=molhados.fim?Math.min(1,agua/1.8):0,by=base+26,h=Math.min(104,H-by-22);
+ caixa(x,bx-11,base,22,30,3,grad(x,bx-11,0,bx+11,0,['#5e2a12','#f4a76a','#8a4018']));if(molhados.fim)jato(x,bx,base,base+30,q*.13,t);
+ reservatorio(x,bx,by,h,nivel,t);
+ const lx=bx<200?bx+132:bx-132;caixa(x,lx-58,by+h/2-15,116,30,15,nivel>=1?'#1590f5':'#ffffff1a');x.fillStyle='#fff';x.font='800 13px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(nivel>=1?'CHEIA! 💧':'CAIXA D’ÁGUA',lx,by+h/2+1);
+ /* tempo */
+ caixa(x,14,10,372,14,7,'#00000066');const f=Math.max(0,resto/total);if(f>0)caixa(x,16,12,368*f,10,5,resto<=8?'#ff4d6d':grad(x,16,0,384,0,['#35c5ff','#8a7bff','#ff4fc8']))}
+const topoJato=oy=>oy-22;
 /* 0=cima 1=direita 2=baixo 3=esquerda */
 const DX=[0,1,0,-1],DY=[-1,0,1,0],BASE={I:[0,2],L:[0,1]};
 const NIVEIS=[[3,4],[4,4],[4,5],[5,5],[5,6],[6,6],[6,7]];
@@ -33,7 +93,7 @@ function fluxo(){let x=sx,y=0,ent=0;const vis=[],usado=new Set();
   const a=abre(g[y][x]);if(!a.includes(ent))break;
   const sai=a[0]==ent?a[1]:a[0];vis.push([x,y,ent,sai]);usado.add(x+','+y);x+=DX[sai];y+=DY[sai];ent=(sai+2)%4}
  return{vis,fim:false,x,y,ent}}
-function medidas(J){const q=Math.min(392/C,(J.H-210)/R,92);return{q,ox:(400-C*q)/2,oy:88+(J.H-210-R*q)/2}}
+function medidas(J){const q=Math.min(372/C,(J.H-244)/R,96);return{q,ox:(400-C*q)/2,oy:100+(J.H-244-R*q)/2}}
 function confere(J){molhados=fluxo();if(molhados.fim&&!ganhou){ganhou=true;agua=0;[523,659,784].forEach((f,i)=>J.nota(f,.2,'sine',.14,i*.1))}}
 function gira(J,x,y){if(ganhou||x<0||x>=C||y<0||y>=R)return;g[y][x].r=(g[y][x].r+1)%4;g[y][x].v-=Math.PI/2;J.nota(300+Math.random()*80,.07,'square',.07);confere(J)}
 Jogo({titulo:'Encanador 🚰',recado:'A torneira abriu! Toque nos canos para girar e leve a água até a caixa d’água antes do tempo acabar.',ritmo:290,musica:[330,392,440,392,330,294,330,0],meta:()=>1,
@@ -44,35 +104,6 @@ atualizar(J,dt){for(const l of g)for(const p of l)p.v=Math.min(0,p.v+dt*14);
  if(ganhou){agua+=dt;if(Math.random()<.3)J.nota(400+Math.random()*500,.08,'sine',.07);if(agua>2){ganhou=false;J.ponto()}return}
  resto-=dt;const s=Math.ceil(resto);if(s!=ult){ult=s;J.info();if(s<=5&&s>0)J.nota(1000,.06,'square',.08)}
  if(resto<=0){resto=0;J.vidas=1;J.erro()}},
-desenhar(J){const x=J.x,H=J.H,{q,ox,oy}=medidas(J),t=performance.now()/1000;
- x.fillStyle='#1b1147';x.fillRect(0,0,400,H);
- const linha=(pts,larg,cor)=>{x.strokeStyle=cor;x.lineWidth=larg;x.lineCap='round';x.lineJoin='round';x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke()};
- const mx=c=>ox+c*q+q/2,topo=oy,base=oy+R*q;
- const molhado=new Set(molhados.vis.map(v=>v[0]+','+v[1]));
- /* torneira */
- const tx=mx(sx);linha([[tx-46,topo-46],[tx,topo-46],[tx,topo-30]],18,'#c9d3e6');linha([[tx-22,topo-46],[tx-22,topo-64]],7,'#c9d3e6');linha([[tx-34,topo-66],[tx-10,topo-66]],10,'#e31ab5');
- linha([[tx,topo-22],[tx,topo]],q*.16,'#35c5ff');x.fillStyle='#bfefff';for(let i=0;i<3;i++){const y=topo-22+((t*90+i*8)%22);x.beginPath();x.arc(tx+Math.sin(i*2+t*9)*3,y,2.5,0,7);x.fill()}
- /* canos */
- g.forEach((l,j)=>l.forEach((p,i)=>{const cx=mx(i),cy=oy+j*q+q/2,m=q/2;
-  x.fillStyle='#2b1d66';x.beginPath();x.roundRect(cx-m+2,cy-m+2,q-4,q-4,10);x.fill();
-  x.save();x.translate(cx,cy);x.rotate(p.v);
-  const a=abre(p),pts=[[DX[a[0]]*m,DY[a[0]]*m],[0,0],[DX[a[1]]*m,DY[a[1]]*m]];
-  x.lineCap='butt';const tubo=(w,c)=>{x.strokeStyle=c;x.lineWidth=w;x.lineJoin='round';x.beginPath();pts.forEach((v,k)=>k?x.lineTo(...v):x.moveTo(...v));x.stroke()};
-  tubo(q*.42,'#8d9ab8');tubo(q*.32,'#dfe6f5');if(molhado.has(i+','+j)){tubo(q*.2,'#1e9bff');x.setLineDash([6,10]);x.lineDashOffset=-t*40;tubo(q*.08,'#bfefff');x.setLineDash([])}
-  for(const d of a){x.fillStyle='#e31ab5';x.save();x.rotate(d*Math.PI/2);x.fillRect(-q*.25,-m+1,q*.5,q*.1);x.restore()}
-  x.restore()}));
- /* água vazando na ponta aberta */
- if(!molhados.fim){const u=molhados.vis[molhados.vis.length-1];let vx=tx,vy=topo;
-  if(u){vx=mx(u[0])+DX[u[3]]*q/2;vy=oy+u[1]*q+q/2+DY[u[3]]*q/2}
-  x.fillStyle='#35c5ff';for(let i=0;i<8;i++){const k=(t*1.6+i/8)%1;x.beginPath();x.arc(vx+(i-3.5)*k*7,vy+k*k*26-k*6,3.5*(1-k)+1,0,7);x.fill()}}
- /* caixa d'água */
- const bx=mx(ex),by=base+20,larg=96,alt=Math.min(84,H-by-8),nivel=molhados.fim?Math.min(1,agua/1.8):0;
- linha([[bx,base],[bx,by]],q*.2,molhados.fim?'#1e9bff':'#8d9ab8');
- x.fillStyle='#dfe6f5';x.beginPath();x.roundRect(bx-larg/2,by,larg,alt,10);x.fill();
- x.fillStyle='#1e9bff';x.fillRect(bx-larg/2+5,by+alt-5-(alt-10)*nivel,larg-10,(alt-10)*nivel);
- x.strokeStyle='#1e6bff';x.lineWidth=5;x.beginPath();x.roundRect(bx-larg/2,by,larg,alt,10);x.stroke();
- x.fillStyle=nivel>.5?'#fff':'#1b1147';x.font='800 14px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(nivel>=1?'CHEIA! 💧':'CAIXA D’ÁGUA',bx,by+alt/2);
- /* barra de tempo */
- x.fillStyle='#ffffff22';x.fillRect(10,6,380,8);x.fillStyle=resto<=8?'#ff4d6d':'#35c5ff';x.fillRect(10,6,380*Math.max(0,resto/total),8)}});
+desenhar(J){desenhaCena(J)}});
 </script>
 </body></html>
