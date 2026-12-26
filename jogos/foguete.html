@@ -1,15 +1,18 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Foguete Estelar</title></head><body>
 <script src="base.js"></script>
 <script>
-let nx,al,itens,t;
-Jogo({titulo:'Foguete Estelar 🚀',recado:'Arraste o dedo ou use as setas. Pegue as estrelas e desvie das pedras!',ritmo:170,musica:[330,392,494,659,494,392,440,523],meta:f=>8+f*2,
-montar(J){J.botao('◀',()=>al=Math.max(30,al-90));J.botao('▶',()=>al=Math.min(370,al+90))},
-iniciar(J){nx=al=200;itens=[];t=0},
+let nx,al,itens,t,tiros,carga,booms;
+function atira(J){if(carga>0)return;carga=.22;tiros.push({x:nx,y:J.H-90});J.nota(1200,.08,'square',.06);J.nota(600,.1,'square',.05,.04)}
+Jogo({titulo:'Foguete Estelar 🚀',recado:'Arraste o dedo ou use as setas. Pegue as estrelas, desvie das pedras e atire 🔥 nos ETs!',ritmo:170,musica:[330,392,494,659,494,392,440,523],meta:f=>8+f*2,
+montar(J){J.botao('◀',()=>al=Math.max(30,al-90));J.botao('🔥 Atirar',()=>atira(J));J.botao('▶',()=>al=Math.min(370,al+90))},
+iniciar(J){nx=al=200;itens=[];t=0;tiros=[];carga=0;booms=[]},
 arrasta(J,px){al=Math.max(30,Math.min(370,px))},toque(J,px){this.arrasta(J,px)},
-tecla(J,k){if(k=='ArrowLeft')al=Math.max(30,al-90);if(k=='ArrowRight')al=Math.min(370,al+90)},
-atualizar(J,dt){nx+=(al-nx)*Math.min(1,dt*14);t-=dt;if(t<=0){t=Math.max(.3,.55-J.fase*.03);itens.push({x:30+Math.random()*340,y:-30,e:Math.random()<.45?'⭐':'🪨'})}
- const v=Math.min(720,340+J.fase*40);for(const i of itens){i.y+=v*dt;if(!i.f&&Math.hypot(i.x-nx,i.y-(J.H-60))<34){i.f=1;i.e=='⭐'?J.ponto():J.erro()}}itens=itens.filter(i=>!i.f&&i.y<J.H+30)},
+tecla(J,k){if(k==' '||k=='ArrowUp')atira(J);if(k=='ArrowLeft')al=Math.max(30,al-90);if(k=='ArrowRight')al=Math.min(370,al+90)},
+atualizar(J,dt){nx+=(al-nx)*Math.min(1,dt*14);t-=dt;if(t<=0){t=Math.max(.3,.55-J.fase*.03);itens.push({x:30+Math.random()*340,y:-30,e:(q=>q<.4?'⭐':q<.65?'🪨':'👽')(Math.random())})}
+ const v=Math.min(720,340+J.fase*40);carga-=dt;booms=booms.filter(b=>(b.t-=dt)>0);
+ for(const s of tiros){s.y-=900*dt;const et=itens.find(i=>i.e=='👽'&&!i.f&&Math.abs(i.x-s.x)<30&&i.y>s.y-20&&i.y<s.y+40);if(et){et.f=1;s.f=1;booms.push({x:et.x,y:et.y,t:.3});J.nota(180,.2,'sawtooth',.14)}}
+ tiros=tiros.filter(s=>!s.f&&s.y>-20);for(const i of itens){i.y+=v*dt;if(!i.f&&Math.hypot(i.x-nx,i.y-(J.H-60))<34){i.f=1;i.e=='⭐'?J.ponto():J.erro()}}itens=itens.filter(i=>!i.f&&i.y<J.H+30)},
 desenhar(J){const x=J.x;x.fillStyle='#0b0630';x.fillRect(0,0,400,J.H);x.fillStyle='#ffffff88';const s=performance.now()/8;for(let i=0;i<40;i++)x.fillRect(i*97%400,(i*173+s)%J.H,2,6);
- itens.forEach(i=>J.emoji(i.e,i.x,i.y,34));x.save();x.translate(nx,J.H-60);x.rotate(-Math.PI/4);J.emoji('🚀',0,0,48);x.restore()}});
+ x.fillStyle='#7df9ff';tiros.forEach(s=>{x.beginPath();x.roundRect(s.x-3,s.y-12,6,22,3);x.fill()});itens.forEach(i=>J.emoji(i.e,i.x,i.y,i.e=='👽'?40:34));booms.forEach(b=>J.emoji('💥',b.x,b.y,50));x.save();x.translate(nx,J.H-60);x.rotate(-Math.PI/4);J.emoji('🚀',0,0,48);x.restore()}});
 </script>
 </body></html>
