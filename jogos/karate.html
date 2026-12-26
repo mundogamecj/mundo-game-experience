@@ -1,0 +1,89 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Karatê Quebra Tudo</title></head><body>
+<script src="base.js?v=2"></script>
+<script>
+const MAT=[['Tábuas','#e0a45c','#9a5f25',18],['Telhas','#e8703a','#a33c17',16],['Tijolos','#d9533f','#8e2a1d',21],['Blocos de gelo','#cdf3ff','#63b8e0',22],['Pedras','#aab0bd','#5d6373',21],['Mármore','#f4f1ee','#b3aaa4',20],['Barras de ferro','#8b97ad','#394257',17]];
+const FAIXAS=[['branca','#f4f4f4'],['amarela','#ffd21f'],['vermelha','#e5243f'],['laranja','#ff8a1f'],['verde','#2fae45'],['azul','#1e6bff'],['roxa','#7b3fe4'],['marrom','#7a4a22'],['preta','#15151c']];
+let mat,n,estado,t,pos,dir,zona,larg,vel,anel,golpe,quebrado,cacos,msg,espera,acabou,forca,botao,treme;
+const faixa=f=>FAIXAS[Math.min(FAIXAS.length-1,Math.floor((f-1)/2))];
+function ret(x,a,b,w,h,r,c){x.fillStyle=c;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()}
+function oval(x,a,b,rx,ry,c){x.fillStyle=c;x.beginPath();x.ellipse(a,b,rx,ry,0,0,7);x.fill()}
+function grad(x,y0,y1,a,b){const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+function linha(x,pts,l,c){x.strokeStyle=c;x.lineWidth=l;x.lineCap='round';x.lineJoin='round';x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke()}
+const chao=J=>J.H-118,hMat=()=>MAT[mat][3],topo=J=>chao(J)-58-n*(hMat()+2);
+function novaPilha(J){estado='forca';pos=0;dir=1;quebrado=0;golpe=0;cacos=[];const f=J.fase;
+ larg=Math.max(.085,.3-f*.012);vel=Math.min(2.1,.7+f*.065);zona=f<3?.66:.4+Math.random()*(.56-larg);
+ if(botao)botao.textContent='🥋 FORÇA!'}
+function bater(J){if(!J.on||acabou||espera>0||golpe)return;
+ if(estado=='forca'){const d=Math.abs(pos-(zona+larg/2))/(larg/2);
+  if(d>1){forca=0;golpear(J);return}forca=d<.35?2:1;
+  if(J.fase<4)golpear(J);else{estado='foco';anel=1;botao.textContent='🎯 AGORA!';J.nota(660,.12,'square',.1);msg={s:forca==2?'Força perfeita!':'Boa força!',v:.8}}}
+ else if(estado=='foco'){if(Math.abs(anel-.34)>Math.max(.07,.17-J.fase*.005))forca=0;golpear(J)}}
+function golpear(J){golpe=.001;estado='golpe';J.nota(180,.25,'sawtooth',.12);J.nota(520,.18,'square',.07,.04)}
+function impacto(J){const T=topo(J),h=hMat()+2;
+ if(forca){quebrado=1;treme=.35;for(let i=0;i<n;i++)cacos.push({y:T+i*h,a:0,d:i*.035,y0:0,v:0});
+  for(let i=0;i<36;i++)cacos.push({p:true,x:245+(Math.random()-.5)*40,y:T+Math.random()*n*h,vx:(Math.random()-.5)*330,vy:-Math.random()*250,c:MAT[mat][1+(i%2)]});
+  J.nota(90,.35,'square',.18);J.nota(60,.4,'sawtooth',.14,.05);msg={s:forca==2?'KIAI! Golpe perfeito! 💥':'KIAI! Quebrou! 💥',v:1.4};espera=1.5;
+  if(J.pontos<J.meta-1)J.ponto();else{J.pontos=J.meta-1;acabou={ok:true,v:2};J.info()}}
+ else{treme=.15;msg={s:'Ai! Não quebrou 😣',v:1.3};espera=1.3;
+  if(J.vidas>1)J.erro();else{J.vidas=0;J.info();J.motivo='Sua mão precisa descansar. Acerte a marca verde!';acabou={ok:false,v:1.8}}}}
+function lutador(J){const x=J.x,F=chao(J),T=topo(J),cor=faixa(J.fase)[1];
+ oval(x,106,F+2,62,9,'#0004');
+ linha(x,[[96,F-62],[66,F-36],[62,F-6]],24,'#eef1f8');linha(x,[[118,F-62],[146,F-38],[150,F-6]],24,'#fff');
+ oval(x,58,F-4,17,8,'#f2b48a');oval(x,157,F-4,17,8,'#f2b48a');
+ const inclina=golpe?Math.min(1,golpe/.16)*14:0,ox=inclina,oy=inclina*.6;
+ ret(x,76+ox,F-130+oy,62,76,22,'#fff');linha(x,[[90+ox,F-128+oy],[109+ox,F-92+oy],[128+ox,F-128+oy]],5,'#c9cfdd');
+ ret(x,75+ox,F-78+oy,64,13,5,cor);linha(x,[[104+ox,F-70+oy],[96+ox,F-44+oy]],9,cor);linha(x,[[110+ox,F-70+oy],[118+ox,F-46+oy]],9,cor);
+ linha(x,[[84+ox,F-116+oy],[58+ox,F-92+oy],[80+ox,F-82+oy]],17,'#eef1f8');oval(x,82+ox,F-82+oy,10,10,'#f2b48a');
+ /* cabeça */
+ const cx=108+ox,cy=F-164+oy;linha(x,[[cx-32,cy-12],[cx-56,cy-4+Math.sin(t*6)*5]],8,'#e31ab5');
+ oval(x,cx,cy,38,37,'#f8c49a');x.fillStyle='#2b1810';x.beginPath();x.arc(cx,cy-4,39,Math.PI*.93,Math.PI*2.07);x.quadraticCurveTo(cx+4,cy-24,cx-39,cy+4);x.fill();
+ linha(x,[[cx-36,cy-15],[cx,cy-23],[cx+36,cy-14]],10,'#e31ab5');oval(x,cx,cy-23,5,5,'#fff');
+ const bravo=estado=='golpe';for(const d of[2,24]){if(bravo&&forca){linha(x,[[cx+d-6,cy-2],[cx+d,cy+2],[cx+d+6,cy-2]],3,'#2b1810')}else{oval(x,cx+d,cy+1,6,8,'#2b1810');oval(x,cx+d+2,cy-2,2.2,2.6,'#fff')}linha(x,[[cx+d-7,cy-12],[cx+d+6,cy-9]],3,'#2b1810')}
+ oval(x,cx-8,cy+13,6,4,'#ff6f9166');oval(x,cx+32,cy+12,5,4,'#ff6f9166');
+ if(bravo&&golpe<.7)oval(x,cx+14,cy+19,7,8,'#7a1420');else linha(x,[[cx+7,cy+18],[cx+14,cy+21],[cx+21,cy+18]],3,'#7a1420');
+ /* braço do golpe */
+ const om=[126+ox,F-116+oy],alto=[168,T-70],bate=quebrado?[236,Math.min(F-60,T+n*hMat()*.8)]:[234,T-6];
+ let m=alto;if(golpe){const k=Math.min(1,golpe/.16);m=[alto[0]+(bate[0]-alto[0])*k,alto[1]+(bate[1]-alto[1])*k*k]}else m=[alto[0],alto[1]+Math.sin(t*3)*3];
+ const cot=golpe?[(om[0]+m[0])/2+6,(om[1]+m[1])/2]:[om[0]+40,om[1]-6];
+ linha(x,[om,cot,m],19,'#fff');x.save();x.translate(...m);x.rotate(.35);ret(x,-13,-8,28,16,8,'#f2b48a');x.restore();
+ if(golpe>.1&&golpe<.45&&quebrado){x.save();x.translate(m[0],m[1]);for(let i=0;i<10;i++){x.rotate(.628);linha(x,[[20,0],[38,0]],5,'#ffe01a')}x.restore()}}
+function peca(x,w,h){const[,c1,c2]=MAT[mat];ret(x,0,0,w,h,4,grad(x,0,h,c1,c2));ret(x,4,2,w-8,3,2,'#ffffff55');x.strokeStyle='#00000030';x.lineWidth=1.5;
+ if(mat==0){for(const p of[.3,.62]){x.beginPath();x.moveTo(5,h*p);x.bezierCurveTo(w*.3,h*p-4,w*.6,h*p+4,w-5,h*p);x.stroke()}}
+ else if(mat==1){for(let a=8;a<w-8;a+=16){x.beginPath();x.arc(a+6,h,8,Math.PI,0);x.stroke()}}
+ else if(mat==2){for(const a of[.33,.66]){x.beginPath();x.moveTo(w*a,3);x.lineTo(w*a,h-3);x.stroke()}}
+ else if(mat==3){x.strokeStyle='#ffffffaa';for(const a of[.2,.55,.8]){x.beginPath();x.moveTo(w*a,3);x.lineTo(w*a-9,h-4);x.stroke()}}
+ else if(mat==4||mat==5){for(let i=0;i<9;i++)oval(x,(i*47)%(w-8)+4,(i*13)%(h-6)+3,1.8,1.4,'#00000033')}
+ else for(const a of[9,w-9])oval(x,a,h/2,3.5,3.5,'#dfe6f5')}
+function pilha(J){const x=J.x,F=chao(J),h=hMat(),T=topo(J),W=124,X=184;
+ oval(x,246,F+2,92,9,'#0004');for(const a of[X-6,X+W-26]){ret(x,a,F-58,32,58,5,grad(x,F-58,F,'#c3c9d6','#6b7282'));ret(x,a+5,F-48,22,3,1,'#0003')}
+ if(!quebrado){const s=golpe&&!forca?Math.sin(golpe*70)*3:0;for(let i=0;i<n;i++){x.save();x.translate(X+s,T+i*(h+2));peca(x,W,h);x.restore()}}
+ else for(const c of cacos)if(!c.p)for(const lado of[0,1]){x.save();x.translate(X+lado*W,c.y+c.y0);x.rotate((lado?-1:1)*c.a);x.translate(lado?-W/2:0,0);peca(x,W/2-1,h);x.restore()}
+ for(const c of cacos)if(c.p)ret(x,c.x,c.y,6,6,2,c.c)}
+function medidor(J){const x=J.x,y=J.H-76;ret(x,14,y-30,372,88,18,'#140a2eee');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='800 14px system-ui';
+ x.fillText(estado=='foco'?'Toque quando o círculo chegar no alvo!':'Toque quando a seta estiver no verde!',200,y-12);
+ const bx=34,bw=332;ret(x,bx,y+8,bw,26,13,'#3a2a70');ret(x,bx+zona*bw,y+8,larg*bw,26,6,'#2fd066');ret(x,bx+(zona+larg*.33)*bw,y+8,larg*.34*bw,26,3,'#ffe01a');
+ const px=bx+pos*bw;ret(x,px-3,y+3,6,36,3,'#fff');x.fillStyle='#ff3fb4';x.beginPath();x.moveTo(px-9,y-1);x.lineTo(px+9,y-1);x.lineTo(px,y+11);x.fill()}
+Jogo({titulo:'Karatê Quebra Tudo 🥋',recado:'Aperte o botão quando a seta estiver no VERDE para quebrar. Nas fases mais altas, acerte também o alvo!',ritmo:270,musica:[440,494,523,659,698,659,523,494,440,0,659,698,880,698,659,0],meta:f=>Math.min(5,3+Math.floor((f-1)/6)),
+montar(J){botao=J.botao('🥋 FORÇA!',()=>bater(J));J.info=()=>{document.getElementById('info').textContent=`Fase ${J.fase}  ${'❤️'.repeat(Math.max(0,J.vidas))}  ${acabou&&acabou.ok?J.meta:J.pontos}/${J.meta}`}},
+toque(J){bater(J)},tecla(J,k){if(k==' '||k=='Enter')bater(J)},
+iniciar(J){mat=(J.fase-1)%MAT.length;n=Math.min(8,2+Math.floor((J.fase-1)/2));t=0;msg=null;espera=0;acabou=null;treme=0;J.motivo='';novaPilha(J)},
+atualizar(J,dt){t+=dt;treme=Math.max(0,treme-dt);if(msg&&(msg.v-=dt)<=0)msg=null;
+ if(estado=='forca'){pos+=dir*vel*dt;if(pos>1){pos=1;dir=-1}if(pos<0){pos=0;dir=1}}
+ if(estado=='foco'){anel-=dt*Math.min(1.25,.55+J.fase*.035);if(anel<0){forca=0;golpear(J)}}
+ if(golpe){const a=golpe;golpe+=dt;if(a<.16&&golpe>=.16)impacto(J)}
+ for(const c of cacos){if(c.p){c.vy+=600*dt;c.x+=c.vx*dt;c.y+=c.vy*dt}else if((c.d-=dt)<0){c.a=Math.min(1.25,c.a+dt*6);const max=chao(J)-hMat()-c.y-(n*2);c.v+=900*dt;c.y0=Math.min(Math.max(0,max*.75),c.y0+c.v*dt)}}
+ if(!J.on)return;
+ if(acabou){if((acabou.v-=dt)<=0){if(acabou.ok)J.ponto();else{J.vidas=1;J.erro()}}return}
+ if(espera>0&&(espera-=dt)<=0){espera=0;novaPilha(J)}},
+desenhar(J){const x=J.x,H=J.H,F=chao(J);x.save();if(treme>0)x.translate((Math.random()-.5)*14*treme*3,(Math.random()-.5)*14*treme*3);
+ x.fillStyle=grad(x,0,F,'#2b1a66','#5a3a9a');x.fillRect(-10,-10,420,H+20);
+ oval(x,246,F-200,96,96,'#ff3fb433');oval(x,246,F-200,72,72,'#ff3fb455');
+ for(const a of[18,382]){ret(x,a-9,0,18,F,0,'#3a1f16');ret(x,a-4,0,4,F,0,'#ffffff18')}ret(x,0,70,400,12,0,'#3a1f16');
+ x.fillStyle=grad(x,F-8,H,'#d99a56','#8a5328');x.fillRect(-10,F-4,420,H-F+20);for(let a=0;a<400;a+=57)linha(x,[[a,F-2],[a-22,H]],2,'#00000026');
+ ret(x,70,14,260,44,14,'#140a2ecc');x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 17px system-ui';x.fillText(n+' × '+MAT[mat][0],200,29);x.font='700 12px system-ui';x.fillStyle=faixa(J.fase)[0]=='preta'?'#ff9fdc':faixa(J.fase)[1];x.fillText('Faixa '+faixa(J.fase)[0],200,47);
+ pilha(J);lutador(J);
+ if(estado=='foco'){const cy=topo(J)-4;x.lineWidth=5;x.strokeStyle='#2fd066';x.beginPath();x.arc(246,cy,.34*95,0,7);x.stroke();x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(246,cy,Math.max(0,anel)*95,0,7);x.stroke()}
+ x.restore();medidor(J);
+ const s=acabou&&acabou.ok&&acabou.v<1.1?'🎉 Quebrou tudo!':msg&&msg.s;if(s){ret(x,50,100,300,44,18,'#e31ab5ee');x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 18px system-ui';x.fillText(s,200,123)}}});
+</script>
+</body></html>
