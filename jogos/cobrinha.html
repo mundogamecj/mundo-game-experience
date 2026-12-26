@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cobrinha Gulosa</title></head><body>
 <script src="base.js"></script>
 <script>
-let s,d,nd,m,t;const N=14;
+let s,d,nd,m,t;const N=18;
 const lin=J=>Math.floor(J.H/(400/N));
 const comida=J=>{do m=[Math.random()*N|0,Math.random()*lin(J)|0];while(s.some(p=>p[0]==m[0]&&p[1]==m[1]))};
 const vira=(a,b)=>{if(a!=-d[0]||b!=-d[1])nd=[a,b]};
@@ -9,11 +9,11 @@ Jogo({titulo:'Cobrinha Gulosa 🐍',recado:'Use as setas e coma as maçãs. Não
 montar(J){J.botao('◀',()=>vira(-1,0));J.botao('▲',()=>vira(0,-1));J.botao('▼',()=>vira(0,1));J.botao('▶',()=>vira(1,0))},
 iniciar(J){s=[[4,3],[3,3],[2,3]];d=nd=[1,0];t=0;comida(J)},
 tecla(J,k){({ArrowLeft:()=>vira(-1,0),ArrowUp:()=>vira(0,-1),ArrowDown:()=>vira(0,1),ArrowRight:()=>vira(1,0)})[k]?.()},
-atualizar(J,dt){t+=dt;if(t<Math.max(.1,.26-J.fase*.02))return;t=0;d=nd;const L=lin(J),h=[(s[0][0]+d[0]+N)%N,(s[0][1]+d[1]+L)%L];
+atualizar(J,dt){t+=dt;if(t<Math.max(.07,.145-J.fase*.01))return;t=0;d=nd;const L=lin(J),h=[(s[0][0]+d[0]+N)%N,(s[0][1]+d[1]+L)%L];
  if(s.slice(0,-1).some(p=>p[0]==h[0]&&p[1]==h[1])){J.erro();s=[[4,3],[3,3],[2,3]];d=nd=[1,0];return}
  s.unshift(h);if(h[0]==m[0]&&h[1]==m[1]){comida(J);J.ponto()}else s.pop()},
-desenhar(J){const x=J.x,q=400/N;x.fillStyle='#1f5d3a';x.fillRect(0,0,400,J.H);J.emoji('🍎',m[0]*q+q/2,m[1]*q+q/2,q);
- s.forEach((p,i)=>{x.fillStyle=i%2?'#8ce04a':'#a8f25f';x.beginPath();x.arc(p[0]*q+q/2,p[1]*q+q/2,q*.52,0,7);x.fill()});
- const h=s[0];for(const o of [-6,6]){const ex=h[0]*q+q/2+o,ey=h[1]*q+q/2-4;x.fillStyle='#fff';x.beginPath();x.arc(ex,ey,5,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.arc(ex+d[0]*2,ey+d[1]*2,2.5,0,7);x.fill()}}});
+desenhar(J){const x=J.x,q=400/N;x.fillStyle='#1f5d3a';x.fillRect(0,0,400,J.H);J.emoji('🍎',m[0]*q+q/2,m[1]*q+q/2,q*1.2);
+ s.forEach((p,i)=>{x.fillStyle=i%2?'#8ce04a':'#a8f25f';x.beginPath();x.arc(p[0]*q+q/2,p[1]*q+q/2,(i?q*.36:q*.46),0,7);x.fill()});
+ const h=s[0];for(const o of [-4,4]){const ex=h[0]*q+q/2+o,ey=h[1]*q+q/2-3;x.fillStyle='#fff';x.beginPath();x.arc(ex,ey,3.5,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.arc(ex+d[0]*1.5,ey+d[1]*1.5,1.8,0,7);x.fill()}}});
 </script>
 </body></html>
