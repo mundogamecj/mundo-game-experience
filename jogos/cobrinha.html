@@ -13,7 +13,7 @@ atualizar(J,dt){t+=dt;if(t<Math.max(.07,.145-J.fase*.01))return;t=0;d=nd;const L
  if(s.slice(0,-1).some(p=>p[0]==h[0]&&p[1]==h[1])){J.erro();s=[[4,3],[3,3],[2,3]];d=nd=[1,0];return}
  s.unshift(h);if(h[0]==m[0]&&h[1]==m[1]){comida(J);J.ponto()}else s.pop()},
 desenhar(J){const x=J.x,q=400/N;x.fillStyle='#1f5d3a';x.fillRect(0,0,400,J.H);J.emoji('🍎',m[0]*q+q/2,m[1]*q+q/2,q*1.2);
- s.forEach((p,i)=>{x.fillStyle=i%2?'#8ce04a':'#a8f25f';x.beginPath();x.arc(p[0]*q+q/2,p[1]*q+q/2,(i?q*.36:q*.46),0,7);x.fill()});
+ s.forEach((p,i)=>{x.fillStyle=i%2?'#8ce04a':'#a8f25f';x.beginPath();x.arc(p[0]*q+q/2,p[1]*q+q/2,(i?q*.47:q*.55),0,7);x.fill()});
  const h=s[0];for(const o of [-4,4]){const ex=h[0]*q+q/2+o,ey=h[1]*q+q/2-3;x.fillStyle='#fff';x.beginPath();x.arc(ex,ey,3.5,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.arc(ex+d[0]*1.5,ey+d[1]*1.5,1.8,0,7);x.fill()}}});
 </script>
 </body></html>
